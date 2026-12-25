@@ -1,0 +1,17 @@
+PRIMA RENDER
+
+1. Estrai tutta la cartella PrimaRender (non avviare l'exe da dentro lo zip).
+2. Doppio clic su PrimaRender.exe: si apre la finestra di Prima Render.
+3. Se Windows mostra "Windows ha protetto il PC": clic su "Ulteriori informazioni" e poi "Esegui comunque"
+   (succede perche' l'exe non e' firmato).
+4. Al primo avvio clicca il pulsante con la chiave in alto e incolla una chiave OpenAI (sk-...).
+   Il costo stimato e' scritto sui pulsanti: circa 0,04 EUR a render e 0,11 EUR il "Migliora 4K" (IVA esclusa).
+5. Per avere l'icona sul desktop: menu con i tre puntini in alto > "Icona sul desktop".
+   Se poi sposti la cartella, premilo di nuovo.
+6. Per usarla anche dal telefono o da un altro computer: pulsante con il mondo in alto e segui i tre passi.
+   Funziona finche' il PC e' acceso e Prima Render e' aperto.
+
+Gli aggiornamenti arrivano da soli: si scaricano mentre usi il programma e si installano quando lo chiudi.
+La versione in uso e' scritta nel menu con i tre puntini.
+
+I progetti e la chiave vengono salvati nella cartella dell'exe (sottocartella "progetti" e file ".env").

@@ -1,0 +1,4 @@
+* -text
+.gitattributes export-ignore
+README.md export-ignore
+versione.json export-ignore

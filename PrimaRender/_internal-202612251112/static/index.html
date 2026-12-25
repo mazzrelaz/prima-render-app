@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prima Render</title>
+<link rel="icon" href="icona.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* stile Immobiliare Prima: giallo e grigio del logo, League Spartan, forme a pillola */
+  :root { --bg:#f7f7f7; --card:#fff; --ink:#212529; --mut:#6d6e71; --acc:#ffc935; --acc2:#f2b600;
+          --bd:#e4e4e4; --r:50px; --rc:22px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"League Spartan",system-ui,"Segoe UI",sans-serif; font-size:16px;
+         background:var(--bg); color:var(--ink); }
+  header { padding:10px 32px; background:#fff; border-bottom:1px solid var(--bd); display:flex; gap:14px;
+           align-items:center; position:sticky; top:0; z-index:10; box-shadow:0 2px 12px #0000000a; }
+  header .logo { height:56px; }
+  header h1 { font-size:24px; font-weight:400; margin:0; flex:1; color:var(--mut); padding-left:16px;
+              border-left:3px solid var(--acc); }
+  header h1 b { color:var(--ink); font-weight:700; }
+  header select { width:auto; min-width:260px; }
+  header button { padding:9px 18px; border-radius:var(--r); border:2px solid var(--acc); background:#fff;
+                  font:inherit; cursor:pointer; color:var(--ink); }
+  header button:hover { background:var(--acc); }
+  main { display:grid; grid-template-columns:360px minmax(0,1fr); gap:24px; padding:24px 32px; max-width:1700px; margin:auto; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:var(--rc); padding:22px;
+          box-shadow:0 4px 18px #00000008; }
+  aside.card { align-self:start; position:sticky; top:100px; max-height:calc(100vh - 124px); overflow:auto; }
+  h2 { font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink);
+       margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+  h2::before { content:""; width:14px; height:14px; background:var(--acc); border-radius:3px; }
+  label { display:block; font-size:14px; margin:12px 0 5px; color:var(--mut); }
+  select, textarea, input[type=text], input[type=password] { width:100%; padding:9px 16px; border:1px solid var(--bd);
+         border-radius:var(--r); font:inherit; font-size:15px; background:#fff; color:var(--ink); }
+  select:focus, textarea:focus, input:focus { outline:none; border-color:var(--acc); box-shadow:0 0 0 3px #ffc93540; }
+  textarea { min-height:60px; resize:vertical; border-radius:var(--rc); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { padding:7px 14px; border:1px solid var(--bd); border-radius:var(--r); cursor:pointer; font-size:14px; background:#fff; }
+  .chip:hover { border-color:var(--acc); }
+  .chip.on { background:var(--acc); color:var(--ink); border-color:var(--acc); font-weight:600; }
+  button.big { width:100%; padding:13px; margin-top:18px; background:var(--acc); color:var(--ink); border:0;
+               border-radius:var(--r); font:inherit; font-size:17px; font-weight:600; cursor:pointer; }
+  button.big:hover { background:var(--acc2); }
+  button.big:disabled { opacity:.45; cursor:wait; }
+  .drop { border:2px dashed var(--acc); border-radius:var(--rc); padding:28px; text-align:center; color:var(--mut);
+          cursor:pointer; background:#fffbea; }
+  .drop:hover { background:#fff4cc; }
+  .foto { display:grid; grid-template-columns:104px 1fr; gap:14px; padding:12px 0; border-bottom:1px solid var(--bd); align-items:start; }
+  .foto img { width:104px; height:76px; object-fit:cover; border-radius:12px; }
+  .foto .frow { display:flex; gap:8px; align-items:center; }
+  .foto .frow select { flex:1; min-width:0; padding:7px 14px; font-size:14px; }
+  .foto .stato { font-size:13px; color:var(--mut); margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .foto .fdet { display:grid; gap:6px; margin-top:8px; }
+  .foto .fdet label { margin:0; font-size:12px; }
+  button.on { border-color:var(--acc); background:#fff4cc; }
+  details.menu { position:relative; display:inline-block; }
+  details.menu > summary { list-style:none; cursor:pointer; } details.menu > summary::-webkit-details-marker { display:none; }
+  details.menu > div { position:absolute; right:0; top:calc(100% + 6px); background:#fff; border:1px solid var(--bd); border-radius:16px;
+                       box-shadow:0 10px 30px #00000022; padding:6px; z-index:20; display:grid; gap:2px; min-width:240px; }
+  details.menu > div button { border:0; background:none; text-align:left; font:inherit; font-size:14px; padding:8px 12px; border-radius:10px; cursor:pointer; color:inherit; }
+  details.menu > div a { font-size:14px; padding:8px 12px; border-radius:10px; color:inherit; text-decoration:none; }
+  details.menu > div button:hover, details.menu > div a:hover { background:#fffbea; }
+  .ba .vedi { position:absolute; top:10px; right:10px; background:#ffffffe6; }
+  .raz { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:10px; max-width:1000px; }
+  .rig { max-width:1000px; background:#fffdf5; border:1px solid var(--bd); border-radius:16px; padding:4px 14px 14px; margin-top:10px; }
+  .row { display:flex; gap:10px; } .row > * { flex:1; }
+  .esterni { display:none; } .esterni.vis { display:block; }
+  .res { margin-top:24px; }
+  .ba { position:relative; width:100%; max-width:1000px; user-select:none; border-radius:16px; overflow:hidden; margin-top:8px; }
+  .ba img { display:block; width:100%; }
+  .ba .top { position:absolute; inset:0; display:none; }
+  .ba .top img { width:100%; height:100%; object-fit:cover; }
+  .ba .tag { position:absolute; top:12px; background:var(--acc); color:var(--ink); font-size:13px; font-weight:600;
+             padding:4px 12px; border-radius:var(--r); }
+  .thumbs { display:flex; gap:8px; margin:10px 0; flex-wrap:wrap; }
+  .thumbs img { width:110px; border-radius:10px; cursor:pointer; border:3px solid transparent; }
+  .thumbs img.sel { border-color:var(--acc); }
+  .small { font-size:13px; color:var(--mut); }
+  details { font-size:13px; color:var(--mut); margin-top:8px; } pre { white-space:pre-wrap; font-size:12px; }
+  .warn { background:#fffbea; border:1px solid var(--acc); padding:12px; border-radius:16px; font-size:14px; margin-bottom:12px; }
+  a.btn, button.sm { font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--bd); background:#fff;
+         border-radius:var(--r); cursor:pointer; color:inherit; text-decoration:none; white-space:nowrap; }
+  a.btn:hover, button.sm:hover { border-color:var(--acc); background:#fffbea; }
+  /* render in griglia: una scheda per foto, quella aperta occupa tutta la riga */
+  .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; grid-auto-flow:dense; }
+  .scheda { border:1px solid var(--bd); border-radius:16px; overflow:hidden; background:#fff; position:relative; transition:box-shadow .15s, border-color .15s; }
+  .scheda:hover { border-color:var(--acc); box-shadow:0 6px 20px #00000014; }
+  .tocca { cursor:pointer; outline-offset:-3px; }
+  .sim { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; background:#f0f0f0; }
+  .sim.intera { object-fit:contain; background:#fff; }
+  .spie { padding:10px 12px 10px 14px; display:flex; gap:8px; align-items:center; }
+  .spie > div { flex:1; min-width:0; }
+  .snome { display:block; color:var(--ink); font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .segno { position:absolute; top:10px; left:10px; background:var(--acc); color:var(--ink); font-size:12px; font-weight:600; padding:3px 10px; border-radius:var(--r); }
+  .segno:empty { display:none; } .segno.ko { background:#fff1f0; color:#b00; }
+  .aperta .rhead { margin-bottom:6px; }
+  .aperta { grid-column:1/-1; border:2px solid var(--acc); border-radius:20px; padding:16px; scroll-margin-top:96px; }
+  .vuota { width:104px; height:76px; border-radius:12px; background:#f0f0f0; display:grid; place-items:center; font-size:12px; color:var(--mut); text-align:center; }
+  header details.menu { margin:0; } header details.menu > summary { padding:9px 16px; border-radius:var(--r); border:2px solid var(--acc); color:var(--ink); font-size:16px; }
+  header details.menu > summary:hover { background:var(--acc); } header details.menu > div button { font-size:15px; color:var(--ink); }
+  .riga { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--bd); } .riga > span { flex:1; color:var(--ink); }
+  /* misura di riferimento */
+  .modal { position:fixed; inset:0; background:#000000a0; z-index:50; display:flex; align-items:center; justify-content:center; }
+  .modal[hidden] { display:none; }
+  .mbox { width:min(1200px,96vw); max-height:96vh; overflow:auto; }
+  .mwrap { margin:10px 0; text-align:center; background:#222; border-radius:14px; padding:8px; }
+  #misCv { max-width:100%; cursor:crosshair; touch-action:none; display:inline-block; border-radius:8px; }
+  .mriga { display:flex; gap:8px; align-items:center; margin:6px 0; }
+  .mriga .dot { width:16px; height:16px; border-radius:50%; flex:0 0 16px; }
+  .mriga input { padding:6px 12px; }
+  #modCv { max-width:100%; cursor:none; touch-action:none; display:inline-block; border-radius:8px; }
+  .modbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
+  .modbar input[type=range] { width:140px; padding:0; }
+  .modbar label { display:inline-flex; gap:6px; align-items:center; margin:0; font-weight:normal; }
+  /* piantine */
+  .h2act { margin-left:auto; font-size:13px; text-transform:none; letter-spacing:0; font-weight:400; }
+  .pian { padding:16px 0 20px; border-top:1px solid var(--bd); }
+  .pian:first-child { border-top:0; padding-top:4px; }
+  .phead { display:flex; gap:8px; align-items:center; }
+  .phead .pnome { font-weight:600; flex:0 1 260px; border-color:transparent; padding-left:10px; }
+  .phead .pnome:hover { border-color:var(--bd); }
+  .phead .pdesc { flex:1; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  button.ic { padding:6px 10px; }
+  .pgrid { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:18px; margin-top:8px; align-items:start; }
+  .pgrid.grande { grid-template-columns:1fr; }  /* mentre si disegna la piantina usa tutta la larghezza */
+  @media (max-width:1280px) { .pgrid { grid-template-columns:1fr; } }
+  .ptools { display:flex; gap:6px; align-items:center; flex-wrap:wrap; min-height:32px; }
+  .phint { font-size:13px; background:#fffbea; border:1px solid var(--acc); border-radius:12px; padding:5px 10px; flex:1; }
+  .pwrap { background:#fff; border:1px solid var(--bd); border-radius:14px; padding:6px; margin-top:6px; text-align:center; }
+  .pcv { max-width:100%; max-height:74vh; display:inline-block; touch-action:none; cursor:pointer; }
+  .pcv.attivo { cursor:crosshair; outline:3px solid var(--acc); border-radius:6px; }
+  .pright { display:flex; flex-direction:column; gap:10px; }
+  .ptit { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; display:flex; gap:8px; align-items:baseline; }
+  .ptit .small { text-transform:none; letter-spacing:0; font-weight:400; }
+  .guida { font-size:13px; color:var(--mut); background:#fafafa; border-radius:12px; padding:8px 12px; line-height:1.5; }
+  .vani { border:1px solid var(--bd); border-radius:16px; overflow:hidden; }
+  .vano { border-top:1px solid var(--bd); } .vano:first-child { border-top:0; }
+  .vano.evid > .vtop { background:#fff8de; }
+  .vtop { display:flex; gap:8px; align-items:center; padding:6px 10px; cursor:pointer; min-height:40px; }
+  .vtop:hover { background:#fffbea; }
+  .vtop input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:var(--acc2); }
+  .vtop .dot { width:12px; height:12px; border-radius:50%; flex:0 0 12px; }
+  .vtop .vnome { flex:1; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vtop .vmq { font-size:13px; color:var(--mut); white-space:nowrap; }
+  .vtop .on { border-color:var(--acc); background:#fff4cc; }
+  .vdet { padding:4px 12px 12px 36px; background:#fffdf5; display:grid; gap:8px; }
+  .vdet .row { gap:8px; } .vdet select, .vdet input { padding:6px 12px; font-size:14px; }
+  .vdet label { margin:0 0 3px; font-size:12px; }
+  .altri summary, .popz summary { cursor:pointer; font-size:13px; color:var(--mut); padding:4px 2px; }
+  .altri[open] summary { margin-bottom:6px; }
+  .p3d { border:1px solid var(--bd); border-radius:16px; padding:10px 12px; display:grid; gap:8px; }
+  .p3d textarea { min-height:44px; font-size:14px; }
+  .popz { font-size:14px; }
+  .popz > div { display:grid; gap:8px; padding:6px 2px; }
+  .popz label { margin:0; color:var(--ink); }
+  .popz .mriga input { padding:5px 10px; font-size:14px; }
+  aside details.adv summary { cursor:pointer; font-size:14px; color:var(--mut); margin-top:16px; }
+  .rhead { display:flex; gap:8px; align-items:center; max-width:1000px; }
+  .rhead input { font-weight:600; flex:1; }
+  .ba .top.dapiantina img { object-fit:contain; background:#fff; }
+  .lavori { font-size:14px; background:#fff4cc; border:1px solid var(--acc); border-radius:var(--r); padding:7px 14px; white-space:nowrap; }
+  .lavori[hidden] { display:none; }
+  .err { font-size:14px; background:#fff1f0; border:1px solid #f0b4ae; border-radius:12px; padding:8px 12px; margin-top:8px; max-width:1000px;
+         display:flex; gap:10px; align-items:start; } .err span { flex:1; } .err[hidden] { display:none; }
+  a.btn:disabled, button.sm:disabled, details.menu > div button:disabled { opacity:.45; cursor:default; }
+  /* dal web: nascoste le cose che hanno senso solo sul PC */
+  .soloWeb, .soloTel { display:none; }
+  .remoto .soloPC { display:none !important; } .remoto .soloWeb { display:block; }
+  .indir { display:flex; gap:8px; align-items:center; background:#fffbea; border:1px solid var(--acc); border-radius:16px; padding:12px 16px; margin:12px 0; }
+  .indir a { flex:1; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  #webCorpo { line-height:1.35; } ol.passi { margin:14px 0 0; padding-left:22px; } ol.passi li { margin:0 0 14px; } ol.passi input { margin-top:6px; }
+  /* telefono e finestre strette: una colonna, con stile e opzioni richiudibili */
+  @media (max-width:900px) {
+    header { position:static; flex-wrap:wrap; padding:8px 14px; gap:8px; } header .logo { height:40px; }
+    header h1 { font-size:20px; padding-left:10px; } header select { min-width:0; flex:1 1 100%; order:5; }
+    header button, header details.menu > summary { padding:7px 13px; font-size:15px; } #btnNuovo { font-size:14px; }
+    main { grid-template-columns:minmax(0,1fr); padding:14px; gap:14px; } .card { padding:16px; }
+    aside.card { position:static; max-height:none; } .soloTel { display:block; }
+    aside.card:not(.vis) > :not(.soloTel):not(#noKey) { display:none !important; }
+    .soloTel { width:100%; border:0; background:none; font:inherit; font-weight:600; text-align:left; color:var(--ink); padding:2px 0; cursor:pointer; }
+    .vis > .soloTel { margin-bottom:14px; }
+    .griglia { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+    .aperta { padding:10px; scroll-margin-top:10px; } .rhead { flex-wrap:wrap; } .rhead input { flex:1 1 100%; }
+    .phead { flex-wrap:wrap; } .phead .pnome { flex:1 1 100%; } .phead .pdesc { white-space:normal; }
+    .modal .row { flex-wrap:wrap; } .modal .row > .big { flex:1 1 100% !important; } .drop { padding:20px 14px; }
+    details.menu > div { max-width:86vw; } .mriga { flex-wrap:wrap; }
+  }
+  .misinfo { font-size:13px; color:var(--ink); background:#fffbea; border-radius:12px; padding:6px 10px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" class="logo" alt="Immobiliare Prima">
+  <h1><b>Prima</b> Render</h1>
+  <span id="lavori" class="lavori" hidden></span>
+  <select id="selProg"></select>
+  <details class="menu" id="menuProg"><summary title="Rinomina, elimina, cestino, icona sul desktop">⋯</summary><div>
+    <button onclick="rinominaProgetto()">✏️ Rinomina progetto</button>
+    <button onclick="eliminaProgetto()" style="color:#b00">🗑️ Elimina progetto</button>
+    <button onclick="apriCestino()" title="Recupera immagini e progetti eliminati">♻️ Cestino</button>
+    <button class="soloPC" onclick="installa()" title="Mette sul desktop l'icona di Prima Render: un doppio clic avvia tutto">🖥️ Icona sul desktop</button>
+    <button class="soloWeb" onclick="esci()">🚪 Esci</button>
+    <small id="versione" hidden style="padding:8px 14px 4px;color:var(--gr,#6d6e71);max-width:240px"></small>
+  </div></details>
+  <button id="btnNuovo">+ Nuovo progetto</button>
+  <button class="soloPC" title="Apri la cartella del progetto (render, originali, piantine)" onclick="apriCartella()">📂</button>
+  <button class="soloPC" id="btnWeb" title="Usa Prima Render dal web" onclick="apriWeb()">🌐</button>
+  <button class="soloPC" title="Chiave OpenAI" onclick="$('noKey').style.display='block'">🔑</button>
+</header>
+<main>
+  <aside class="card">
+    <button class="soloTel" onclick="this.parentElement.classList.toggle('vis')">🎨 Stile, qualità e note ▾</button>
+    <div id="noKey" class="warn" style="display:none">
+      <b>Chiave OpenAI</b><br>
+      <input type="password" id="chiave" placeholder="sk-..." style="margin:6px 0">
+      <button class="sm" onclick="salvaChiave()">Salva e verifica</button>
+      <div id="chiaveMsg" class="small"></div>
+    </div>
+    <h2>Stile del progetto</h2>
+    <div class="small" id="lockInfo"></div>
+    <label>Stile</label><div class="chips" id="stile"></div>
+    <label>Palette</label><select id="palette"></select>
+    <label>Budget / materiali</label><select id="budget"></select>
+    <h2 style="margin-top:18px">Resa</h2>
+    <label>Arredo (interni)</label><select id="arredo"></select>
+    <label title="Pavimenti, serramenti, porte e rivestimenti che nella foto sono già posati e finiti">Finiture già presenti nella foto</label><select id="esistente"></select>
+    <label>Luce / orario</label><div class="chips" id="luce"></div>
+    <div class="esterni" id="boxEst">
+      <label>Finitura facciata</label><select id="facciata"></select>
+      <label>Verde</label><select id="verde"></select>
+    </div>
+    <div class="row">
+      <div><label>Varianti</label><select id="varianti"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div><label>Qualità</label><select id="qualita"><option value="low">Bozza</option><option value="medium" selected>Media</option><option value="high">Alta</option></select></div>
+    </div>
+    <label>Note per tutto il progetto (facoltative)</label>
+    <textarea id="note" placeholder="es. isola centrale in cucina, doccia walk-in, parquet a spina..."></textarea>
+    <details class="adv" id="adv">
+      <summary>Impostazioni avanzate</summary>
+      <label>Modello immagine</label><select id="modello"></select>
+      <label><input type="checkbox" id="usaRif" checked> Coerenza con il primo render del progetto</label>
+    </details>
+  </aside>
+
+  <section>
+    <div class="card">
+      <h2>Foto</h2>
+      <div class="drop" id="drop">Trascina qui le foto o clicca per sceglierle (anche più di una)</div>
+      <input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
+      <div id="listaFoto"></div>
+      <button class="big" id="btnGen" disabled>Genera render</button>
+    </div>
+    <div class="card res" id="cardP">
+      <h2>Dalla piantina <span class="h2act"><button class="sm" id="btnP" hidden>+ Carica piantina</button></span></h2>
+      <div class="drop" id="dropP">Trascina qui una piantina o clicca per sceglierla (JPG, PNG, PDF)<br>
+        <span class="small">i vani vengono riconosciuti da soli: generi il render di ogni stanza o la pianta 3D arredata</span></div>
+      <input type="file" id="fileP" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple hidden>
+      <div id="listaPiantine"></div>
+    </div>
+    <div class="card res"><h2>Render del progetto <span class="h2act small" id="spesa"></span></h2><div id="risultati" class="small">Nessun render ancora.</div></div>
+  </section>
+</main>
+
+<div id="mis" class="modal" hidden>
+  <div class="card mbox">
+    <h2>📏 Misura di riferimento</h2>
+    <div class="small">Trascina sulla foto una linea di cui conosci la misura reale (larghezza di una parete,
+      altezza del soffitto, una finestra o una porta) e scrivi quanti metri è. Tieni premuto <b>Maiusc</b> per una linea
+      dritta. Fino a 3 misure: più sono, più il render è in scala.</div>
+    <div class="mwrap"><canvas id="misCv"></canvas></div>
+    <div id="misLista"></div>
+    <div id="misMsg" class="small"></div>
+    <div class="row" style="align-items:center;margin-top:10px">
+      <button class="sm" style="flex:0" onclick="chiudiMis()">Annulla</button>
+      <span></span>
+      <button class="big" style="margin:0;flex:0 0 280px" id="misOk">Salva misure</button>
+    </div>
+  </div>
+</div>
+
+<div id="mod" class="modal" hidden>
+  <div class="card mbox">
+    <h2>✏️ Modifica dettagli</h2>
+    <div class="small">Scrivi cosa vuoi cambiare: il resto del render resta com'è. Per essere più precisi
+      <b>colora con il pennello</b> la zona da modificare (facoltativo): la modifica resta lì dentro.
+      Il risultato si aggiunge come nuova immagine, quella di partenza non si perde.</div>
+    <div class="mwrap"><canvas id="modCv"></canvas></div>
+    <div class="modbar">
+      <label>🖌 Pennello <input type="range" id="modPen" min="8" max="160" value="50"></label>
+      <label><input type="checkbox" id="modGomma" style="width:auto"> Gomma</label>
+      <button class="sm" onclick="pulisciMod()">Cancella zona</button>
+      <span class="small" id="modZona"></span>
+    </div>
+    <label style="margin-top:10px">Cosa vuoi cambiare</label>
+    <textarea id="modTesto" style="min-height:60px" placeholder="es. divano in velluto verde salvia · togli il quadro sopra il letto · aggiungi una pianta alta nell'angolo · pavimento in rovere più scuro"></textarea>
+    <div id="modMsg" class="small"></div>
+    <div class="row" style="align-items:center;margin-top:10px">
+      <button class="sm" style="flex:0" id="modChiudi" onclick="chiudiMod()">Annulla</button>
+      <select id="modQual" style="flex:0 0 auto;width:auto" title="Qualità della nuova immagine (stessa risoluzione di quella di partenza)">
+        <option value="high" selected>Qualità alta</option><option value="medium">Qualità media (costa meno)</option></select>
+      <span></span>
+      <button class="big" style="margin:0;flex:0 0 280px" id="modOk" onclick="applicaMod()">Applica modifica</button>
+    </div>
+  </div>
+</div>
+
+<div id="ces" class="modal" hidden>
+  <div class="card mbox" style="width:min(1000px,96vw)">
+    <h2>♻️ Cestino <span class="h2act"><button class="sm" onclick="$('ces').hidden=true">Chiudi</button></span></h2>
+    <div class="small">Le immagini e i progetti eliminati restano qui: si recuperano com'erano, con note e impostazioni.</div>
+    <h2 style="margin-top:20px" id="cesTit"></h2><div id="cesImg"></div>
+    <h2 style="margin-top:20px">Progetti eliminati</h2><div id="cesProg"></div>
+  </div>
+</div>
+
+<div id="web" class="modal" hidden>
+  <div class="card mbox" style="width:min(620px,96vw)">
+    <h2>🌐 Usala dal web <span class="h2act"><button class="sm" onclick="$('web').hidden=true">Chiudi</button></span></h2>
+    <div id="webCorpo"></div>
+    <div id="webMsg" class="small" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+let OPZ, prog = null, foto = [];
+const $ = id => document.getElementById(id);
+const sel = {stile:'moderno', luce:'originale'};
+
+function fillSelect(el, items, def) {
+  el.innerHTML = items.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
+  if (def) el.value = def;
+}
+function chips(el, items, key) {
+  el.innerHTML = items.map(i => `<span class="chip ${i.id===sel[key]?'on':''}" data-id="${i.id}">${i.label}</span>`).join('');
+  el.onclick = e => { if (!e.target.dataset.id) return; sel[key] = e.target.dataset.id; chips(el, items, key); };
+}
+
+async function init() {
+  OPZ = await (await fetch('/api/opzioni')).json();
+  document.body.classList.toggle('remoto', OPZ.remoto);
+  if (!OPZ.api_key && !OPZ.remoto) $('noKey').style.display = 'block';
+  chips($('stile'), OPZ.stile, 'stile'); chips($('luce'), OPZ.luce, 'luce');
+  fillSelect($('palette'), OPZ.palette); fillSelect($('budget'), OPZ.budget);
+  fillSelect($('arredo'), OPZ.arredo, 'completo'); fillSelect($('facciata'), OPZ.facciata); fillSelect($('verde'), OPZ.verde);
+  fillSelect($('esistente'), OPZ.esistente);
+  for (const id of ['qualita', 'varianti']) {  // ricorda le scelte di costo
+    const v = localStorage.getItem(id); if (v) $(id).value = v;
+    $(id).addEventListener('change', () => localStorage.setItem(id, $(id).value));
+  }
+  for (const o of $('qualita').options) o.textContent += ` · ${euro(costoRender(1, o.value, false))}`;
+  for (const id of ['varianti', 'qualita', 'usaRif']) $(id).addEventListener('change', aggiornaCosti);  // i pulsanti dicono quanto si spende
+  await caricaProgetti();
+  caricaModelli();
+  if (!OPZ.remoto) vediVersione();
+  if (!OPZ.remoto) { await aggiornaWeb(); if (WEB && WEB.acceso && !WEB.indirizzo) setTimeout(aggiornaWeb, 8000); }  // il mondo giallo = dal web è accesa
+}
+async function caricaModelli() {
+  if (!OPZ.api_key) return;
+  const r = await fetch('/api/modelli'); if (!r.ok) return;
+  const m = await r.json();
+  const salvato = localStorage.getItem('modelloScelto') || '';
+  $('modello').innerHTML = `<option value="">Automatico (consigliato)</option>` + m.modelli.map(x => `<option>${x}</option>`).join('');
+  $('modello').value = m.modelli.includes(salvato) ? salvato : '';
+  $('modello').title = `Automatico: ${m.render} per i render, ${m.ritocco} per Migliora e Modifica`;
+  $('modello').onchange = () => localStorage.setItem('modelloScelto', $('modello').value);
+}
+
+// ---------- costi (stime dai consumi veri, IVA esclusa; la lettura di foto e piantine è a parte) ----------
+const NOTA_COSTI = 'Stima in base ai prezzi OpenAI e ai consumi reali, IVA esclusa. La lettura automatica di foto e piantine è a parte.';
+const euro = x => (x > 0 && x < 0.01 ? '0,01' : x.toFixed(2).replace('.', ',')) + ' €';
+const costoRender = (n, qualita, rif) => n * ((OPZ.costi.foto_in + (rif ? OPZ.costi.rif_in : 0)) * OPZ.costi.tok_in + OPZ.costi.render_out[qualita] * OPZ.costi.tok_out);
+function circa(foto, conRif = true) {  // con le impostazioni del pannello: foto o stanze × varianti
+  return 'circa ' + euro(costoRender(foto * $('varianti').value, $('qualita').value, conRif && $('usaRif').checked && prog && prog.riferimento));
+}
+function costoRitocco(px, lato) {  // Migliora (lato = quello da raggiungere) e Modifica (stessa misura)
+  const K = OPZ.costi, [w, h] = px || [1536, 1024];
+  const s = lato ? Math.min(lato / Math.max(w, h), Math.sqrt(K.pixel_max / (w * h))) : 1;
+  return K.ritocco_in * K.tok_in + (K.ritocco_out[0] + K.ritocco_out[1] * w * h * s * s / 1e6) * K.tok_out;
+}
+const speso = cons => (cons || []).reduce((s, c) => s + (c.input_tokens || 0) * OPZ.costi.tok_in + (c.output_tokens || 0) * OPZ.costi.tok_out, 0);
+function aggiornaCosti() {
+  aggiornaBtn(); ((prog && prog.piantine) || []).forEach(p => pulsantiP(p.id));
+  const v = APERTA && voceDi(APERTA); if (v) statoVoce(v);
+}
+
+// ---------- lavori in corso ----------
+// Più generazioni possono andare insieme: ognuna ricorda il SUO progetto e la SUA voce, qualunque cosa si apra intanto.
+const LAVORI = new Map();  // chiave (id della voce, 'foto', 'p'+piantina) -> testo
+const ERRORI = {};         // ultimo errore di ogni voce, resta scritto finché non si chiude
+function segnaLavoro(chiave, testo) {
+  testo ? LAVORI.set(chiave, testo) : LAVORI.delete(chiave);
+  const n = LAVORI.size;
+  $('lavori').hidden = !n; $('lavori').title = [...LAVORI.values()].join('\n');
+  $('lavori').textContent = n === 1 ? '⏳ ' + [...LAVORI.values()][0] : `⏳ ${n} generazioni in corso`;
+}
+window.addEventListener('beforeunload', e => { if (LAVORI.size) { e.preventDefault(); e.returnValue = ''; } });
+for (const ev of ['dragover', 'drop'])  // un file lasciato fuori dai riquadri aprirebbe la foto al posto del programma
+  document.addEventListener(ev, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+
+async function leggi(r) {
+  const t = await r.text();
+  if (!r.ok) { let d = t; try { d = JSON.parse(t).detail; } catch {} throw new Error(typeof d === 'string' && d ? d : 'Errore ' + r.status); }
+  return JSON.parse(t);
+}
+async function api(url, dati) {  // POST; gli errori arrivano sempre come messaggio leggibile
+  const fd = dati instanceof FormData ? dati : new FormData();
+  if (dati && fd !== dati) for (const [k, v] of Object.entries(dati)) fd.append(k, v);
+  let r;
+  try { r = await fetch(url, {method:'POST', body:fd}); }
+  catch { throw new Error('Prima Render non risponde: controlla che il programma sia ancora aperto.'); }
+  return leggi(r);
+}
+function impostazioni() {  // pannello a sinistra, fotografato nel momento in cui si preme Genera
+  return {opz: opzStile(), costo: {varianti:$('varianti').value, qualita:$('qualita').value, usa_riferimento:$('usaRif').checked,
+                                   modello:$('modello').value}};
+}
+function modulo(costo, altro) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries({...costo, ...altro})) fd.append(k, v);
+  return fd;
+}
+
+// ---------- progetti ----------
+let RICHIESTO = '';           // progetto scelto nel menu (anche mentre si sta ancora aprendo)
+let APERTURA = 0, RILETTURA = 0, ULTIMA = 0;
+async function aggiornaMenu() {
+  const l = await leggi(await fetch('/api/progetti'));
+  const html = l.map(p => p.rovinato ? `<option value="${p.id}" disabled>⚠️ ${escH(p.nome)} (dati rovinati)</option>`
+    : `<option value="${p.id}">${escH(p.nome)} (${p.n})</option>`).join('') || '<option value="">— crea un progetto —</option>';
+  const s = $('selProg');
+  if (s._html !== html) { s.innerHTML = html; s._html = html; }
+  if (RICHIESTO) s.value = RICHIESTO;
+  return l;
+}
+async function caricaProgetti(selId) {
+  const l = await aggiornaMenu();
+  await apriProgetto(selId || (l.find(p => !p.rovinato) || {}).id || '');
+}
+async function apriProgetto(id) {  // cambia progetto: il pannello prende il suo stile
+  const n = ++APERTURA; RICHIESTO = id; $('selProg').value = id;
+  let p = null;
+  try { p = id ? await leggi(await fetch('/api/progetti/' + id)) : null; }
+  catch (e) {
+    if (n !== APERTURA) return;
+    RICHIESTO = prog ? prog.id : ''; $('selProg').value = RICHIESTO;
+    return alert('❌ ' + e.message);
+  }
+  if (n !== APERTURA) return;  // intanto ne è stato scelto un altro
+  prog = p; APERTA = null; mostraRisultati(); disegnaFoto(); disegnaPiantine(); notaStile();
+  const o = prog && prog.opzioni;
+  if (o) {
+    sel.stile = o.stile || sel.stile; chips($('stile'), OPZ.stile, 'stile');
+    if (o.palette) $('palette').value = o.palette;
+    if (o.budget) $('budget').value = o.budget;
+    if (o.facciata) $('facciata').value = o.facciata;
+  }
+}
+async function aggiornaProgetto(pid) {  // rilegge i render del progetto aperto, senza toccare il pannello né le piantine
+  aggiornaMenu().catch(() => {});
+  if (!prog || prog.id !== pid) return;
+  const n = ++RILETTURA;
+  let p;
+  try { p = await leggi(await fetch('/api/progetti/' + pid)); } catch (e) { return console.warn(e); }
+  if (!prog || prog.id !== pid || n < ULTIMA) return;  // cambiato progetto, o già arrivata una lettura più nuova
+  ULTIMA = n; p.piantine = prog.piantine; prog = p;
+  mostraRisultati(); notaStile(); aggiornaCosti();
+}
+function notaStile() { $('lockInfo').textContent = prog && prog.opzioni ? 'Vale per i prossimi render e per Rigenera.' : ''; }
+const occupato = () => !!prog && (foto.some(f => f.coda && f.coda.pid === prog.id) || prog.render.some(v => LAVORI.has(v.id))
+  || (prog.piantine || []).some(p => LAVORI.has('p' + p.id)));
+async function rinominaProgetto() {
+  $('menuProg').open = false;
+  if (!prog) return alert('Crea o scegli prima un progetto');
+  const pid = prog.id, nome = prompt('Nuovo nome del progetto (si aggiornano anche i file con il nome automatico)', prog.nome);
+  if (nome == null || !nome.trim() || nome.trim() === prog.nome) return;
+  try { await api(`/api/progetti/${pid}/rinomina`, {nome}); } catch (e) { return alert('❌ ' + e.message); }
+  await aggiornaProgetto(pid); disegnaFoto();
+}
+async function eliminaProgetto() {
+  $('menuProg').open = false;
+  if (!prog) return alert('Non c\'è nessun progetto aperto');
+  if (occupato()) return alert('In questo progetto c\'è una generazione in corso: aspetta che finisca.');
+  const n = prog.render.length;
+  if (!confirm(`Eliminare il progetto «${prog.nome}»${n ? ` con ${n === 1 ? 'il suo render' : `i suoi ${n} render`}` : ''}?\n\nFinisce nel Cestino (menu ⋯) e lo puoi recuperare.`)) return;
+  try { await api(`/api/progetti/${prog.id}/elimina`); } catch (e) { return alert('❌ ' + e.message); }
+  RICHIESTO = ''; await caricaProgetti();
+}
+async function apriCestino() {
+  $('menuProg').open = false;
+  const pid = prog ? prog.id : '';
+  let c;
+  try { c = await leggi(await fetch('/api/cestino?pid=' + pid)); } catch (e) { return alert('❌ ' + e.message); }
+  $('cesTit').textContent = prog ? `Immagini di «${prog.nome}»` : 'Immagini';
+  $('cesImg').innerHTML = c.immagini.length ? `<div class="griglia">${c.immagini.map((x, i) => `<div class="scheda">
+      <img class="sim ${x.tipo === 'piantina' ? 'intera' : ''}" loading="lazy" src="/anteprima/${pid}/${encodeURIComponent(x.file)}?l=900&cestino=1">
+      <div class="spie"><div><span class="snome" title="${escH(x.nome)}">${escH(x.nome)}</span><span class="small">${x.tipo === 'piantina' ? 'Piantina · ' : ''}eliminata il ${dataIt(x.ts)}</span></div>
+      <button class="sm" onclick="recuperaImmagine(this,'${pid}',${i})">↩ Recupera</button></div></div>`).join('')}</div>`
+    : '<div class="small">Nessuna immagine eliminata.</div>';
+  CESTINO = c.immagini;
+  $('cesProg').innerHTML = c.progetti.map(p => `<div class="riga"><span><b>${escH(p.nome)}</b> <span class="small">${p.n} render · eliminato il ${dataIt(p.ts)}</span></span>
+      <button class="sm" onclick="recuperaProgetto(this,'${p.id}')">↩ Recupera</button></div>`).join('') || '<div class="small">Nessun progetto eliminato.</div>';
+  $('ces').hidden = false;
+}
+let CESTINO = [];
+const dataIt = ts => ts.replace(/^(\d+)-(\d+)-(\d+) /, '$3/$2/$1, ');
+async function recuperaImmagine(btn, pid, i) {
+  btn.disabled = true;
+  try {
+    const r = await api(`/api/cestino/${pid}/recupera`, {file:CESTINO[i].file});
+    if (prog && prog.id === pid && r.piantina) { (prog.piantine = prog.piantine || []).push(r.piantina); disegnaPiantine(); }
+    await aggiornaProgetto(pid);
+  } catch (e) { alert('❌ ' + e.message); }
+  if (!$('ces').hidden) await apriCestino();
+}
+async function recuperaProgetto(btn, pid) {
+  btn.disabled = true;
+  try { await api(`/api/progetti/${pid}/recupera`); await caricaProgetti(pid); } catch (e) { alert('❌ ' + e.message); }
+  if (!$('ces').hidden) await apriCestino();
+}
+$('ces').onclick = e => { if (e.target === $('ces')) $('ces').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('ces').hidden = $('web').hidden = true; });
+// ---------- uso dal web (solo dal PC: password, codice di ngrok, acceso o spento) ----------
+let WEB = null, webCambia = false;
+async function apriWeb() {
+  webCambia = false; $('webMsg').textContent = ''; $('web').hidden = false;
+  await aggiornaWeb();
+}
+async function aggiornaWeb() {
+  try { WEB = await (await fetch('/api/web')).json(); } catch { return $('webMsg').textContent = '❌ Prima Render non risponde'; }
+  disegnaWeb();
+}
+function disegnaWeb() {
+  const w = WEB, pronto = w.ngrok && w.password && w.codice && !webCambia;
+  $('btnWeb').classList.toggle('on', !!w.indirizzo);
+  if (!w.disponibile) return $('webCorpo').innerHTML = `<p>Per usarla dal web apri Prima Render dall'<b>icona sul desktop</b> (menu ⋯ → Icona sul desktop): avviata così non può collegarsi.</p>`;
+  const nota = `<div class="small">Funziona finché questo PC è acceso, collegato a internet e con Prima Render aperto. I render si pagano a OpenAI come al solito.</div>`;
+  if (pronto) return $('webCorpo').innerHTML = (w.indirizzo
+      ? `<p>✅ <b>Accesa.</b> Apri questo indirizzo da qualsiasi telefono o computer ed entra con la password:</p>
+         <div class="indir"><a href="${w.indirizzo}" target="_blank" rel="noopener">${w.indirizzo.replace('https://', '')}</a>
+           <button class="sm" onclick="copiaIndirizzo(this)">Copia</button></div>`
+      : w.acceso ? `<p>⏳ Collegamento in corso…</p>` : `<p>È <b>spenta</b>: da fuori non si vede niente.</p>`)
+    + (w.errore ? `<div class="warn">${w.errore}</div>` : '') + nota
+    + `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+        ${w.acceso ? `<button class="sm" onclick="spegniWeb()">Spegni</button>` : `<button class="sm on" onclick="accendiWeb()">Accendi</button>`}
+        <button class="sm" onclick="webCambia=true;disegnaWeb()">Cambia password o codice</button></div>`;
+  $('webCorpo').innerHTML = `<div>Apri Prima Render da qualsiasi browser, con una password. Gratis, si prepara una volta sola.</div>
+    ${w.errore ? `<div class="warn" style="margin-top:12px">${w.errore}</div>` : ''}
+    <ol class="passi">
+      <li>${w.ngrok ? '✅ ngrok è installato' : `<b>Installa ngrok</b> (il programma che fa da ponte): <a href="https://apps.microsoft.com/detail/9mvs1j51gmk6" target="_blank" rel="noopener">apri il Microsoft Store</a> e premi «Installa».
+        <button class="sm" onclick="aggiornaWeb()">Fatto</button>`}</li>
+      <li><b>Codice di ngrok</b>: entra su <a href="https://dashboard.ngrok.com/get-started/your-authtoken" target="_blank" rel="noopener">ngrok.com</a> (account gratuito, senza carta), copia «Your Authtoken» e incollalo qui.
+        <input type="password" id="webCodice" autocomplete="off" placeholder="${w.codice ? 'già salvato: scrivi solo per cambiarlo' : 'incolla qui il codice'}"></li>
+      <li><b>Password per entrare</b>: almeno ${w.minimo} caratteri, che non usi altrove.
+        <input type="password" id="webPass" autocomplete="new-password" placeholder="${w.password ? 'già scelta: scrivi solo per cambiarla' : 'scegli la password'}">
+        <input type="password" id="webPass2" autocomplete="new-password" placeholder="ripeti la password"></li>
+    </ol>
+    <button class="big" style="margin-top:0" id="webOk" onclick="accendiWeb(true)" ${w.ngrok ? '' : 'disabled'}>Salva e accendi</button>
+    <div style="margin-top:10px">${nota}</div>`;
+}
+async function accendiWeb(dati) {
+  const d = {};
+  if (dati) {
+    if ($('webPass').value !== $('webPass2').value) return $('webMsg').textContent = '❌ Le due password non sono uguali';
+    if (!WEB.password && !$('webPass').value) return $('webMsg').textContent = '❌ Scegli una password';
+    if (!WEB.codice && !$('webCodice').value.trim()) return $('webMsg').textContent = '❌ Incolla il codice di ngrok';
+    d.password = $('webPass').value; d.codice = $('webCodice').value;
+    $('webOk').disabled = true;
+  }
+  $('webMsg').textContent = '⏳ Mi collego…';
+  try { WEB = await api('/api/web/accendi', d); webCambia = !!WEB.errore && !WEB.acceso; $('webMsg').textContent = ''; disegnaWeb(); }
+  catch (e) { $('webMsg').textContent = '❌ ' + e.message; if ($('webOk')) $('webOk').disabled = false; }
+}
+async function spegniWeb() {
+  try { WEB = await api('/api/web/spegni'); disegnaWeb(); } catch (e) { $('webMsg').textContent = '❌ ' + e.message; }
+}
+async function copiaIndirizzo(b) {
+  try { await navigator.clipboard.writeText(WEB.indirizzo); b.textContent = '✓ Copiato'; } catch { prompt('Copia l\'indirizzo:', WEB.indirizzo); }
+}
+async function esci() { await fetch('/esci', {method:'POST'}); location.reload(); }
+
+async function vediVersione() {  // solo nell'exe, che si aggiorna da solo
+  try {
+    const v = await (await fetch('/api/aggiornamento')).json();
+    if (!v.versione) return;
+    $('versione').hidden = false;
+    $('versione').textContent = v.pronta ? `Nuova versione pronta: si installa da sola quando chiudi.` : `Versione del ${v.versione}`;
+    if (v.novita) alert('Prima Render si è aggiornato ✅\n\n' + v.novita);
+    if (!v.pronta) setTimeout(vediVersione, 120000);
+  } catch (e) { setTimeout(vediVersione, 120000); }
+}
+async function installa() {
+  $('menuProg').open = false;
+  try {
+    const r = await api('/api/installa');
+    alert((r.aggiornata ? 'Icona «Prima Render» aggiornata sul desktop.' : 'Icona «Prima Render» aggiunta sul desktop.')
+      + '\n\nDa ora basta un doppio clic: si apre nella sua finestra e, quando la chiudi, si spegne tutto.');
+  } catch (e) { alert('❌ ' + e.message); }
+}
+async function apriCartella() {
+  if (!prog) return alert('Crea o scegli prima un progetto');
+  try { await api('/api/apri_cartella/' + prog.id); } catch (e) { alert('❌ ' + e.message); }
+}
+$('selProg').onchange = e => apriProgetto(e.target.value);
+$('btnNuovo').onclick = async () => {
+  const nome = prompt('Nome progetto (es. Via Roma 12 - App. 3)'); if (!nome) return;
+  try { await caricaProgetti((await api('/api/progetti', {nome})).id); } catch (e) { alert('❌ ' + e.message); }
+};
+async function salvaChiave() {
+  $('chiaveMsg').textContent = 'Verifica in corso…';
+  const fd = new FormData(); fd.append('chiave', $('chiave').value);
+  const r = await fetch('/api/chiave', {method:'POST', body:fd});
+  if (!r.ok) { $('chiaveMsg').textContent = '❌ ' + (await r.json()).detail; return; }
+  OPZ.api_key = true; $('chiave').value = '';
+  $('chiaveMsg').textContent = '✅ Chiave salvata';
+  setTimeout(() => $('noKey').style.display = 'none', 1500);
+  foto.filter(f => !f.analisi).forEach(f => f.attesa = analizza(f)); aggiornaBtn(); caricaModelli();
+}
+
+// ---------- foto ----------
+$('drop').onclick = () => $('file').click();
+$('drop').ondragover = e => e.preventDefault();
+$('drop').ondrop = e => { e.preventDefault(); aggiungi(e.dataTransfer.files); };
+$('file').onchange = e => { aggiungi(e.target.files); e.target.value = ''; };
+let N_FOTO = 0;
+
+function aggiungi(files) {
+  for (const f of files) {
+    const item = {id:++N_FOTO, file:f, url:'', ambiente:'auto', stato:'auto', analisi:null, msg:'Analisi in corso…'};
+    foto.push(item); item.attesa = analizza(item); mostraFoto(item);
+  }
+  disegnaFoto();
+}
+async function mostraFoto(item) {  // il browser non apre le HEIC dell'iPhone: la copia da mostrare la fa il server
+  const url = URL.createObjectURL(item.file), im = new Image(); im.src = url;
+  try { await im.decode(); item.url = url; }
+  catch {
+    URL.revokeObjectURL(url);
+    try {
+      const fd = new FormData(); fd.append('foto', item.file);
+      const r = await fetch('/api/vedi', {method:'POST', body:fd});
+      if (r.ok) item.url = URL.createObjectURL(await r.blob()); else item.nonVista = true;
+    } catch { item.nonVista = true; }
+  }
+  disegnaFoto();
+}
+async function analizza(item) {
+  if (!OPZ.api_key) { item.msg = 'Analisi non disponibile (manca chiave)'; return disegnaFoto(); }
+  const fd = new FormData(); fd.append('foto', item.file);
+  try {
+    const r = await fetch('/api/analizza', {method:'POST', body:fd});
+    if (!r.ok) { const t = await r.text(); let d = t; try { d = JSON.parse(t).detail; } catch {} throw new Error(d); }
+    item.analisi = await r.json();
+    item.ambiente = item.analisi.ambiente || 'auto'; item.stato = item.analisi.stato || 'auto';
+    item.msg = '🔍 ' + (item.analisi.descrizione_it || 'Analisi completata') + (item.analisi.finiture_it ? ' · Già finito: ' + item.analisi.finiture_it : '');
+  } catch (e) { item.msg = '⚠️ ' + e.message; }
+  if (item.coda) item.msg = testoCoda(item);
+  disegnaFoto();
+}
+function disegnaFoto() {
+  const progNome = escH(prog ? prog.nome : '');
+  tieniFuoco(() => { $('listaFoto').innerHTML = foto.map((f, i) => `
+    <div class="foto">
+      ${f.url ? `<img src="${f.url}">` : `<div class="vuota">${f.nonVista ? 'Non si può<br>mostrare' : '⏳'}</div>`}
+      <div>
+        <div class="frow">
+          <select title="Ambiente" onchange="foto[${i}].ambiente=this.value;aggiornaEst()">${OPZ.ambiente.map(o=>`<option value="${o.id}" ${o.id===f.ambiente?'selected':''}>${o.label}</option>`).join('')}</select>
+          <select title="Stato attuale" onchange="foto[${i}].stato=this.value">${OPZ.stato.map(o=>`<option value="${o.id}" ${o.id===f.stato?'selected':''}>${o.label}</option>`).join('')}</select>
+          <button class="sm ${f.aperta || f.note || f.nome ? 'on' : ''}" title="Note e nome del file" onclick="foto[${i}].aperta=!foto[${i}].aperta;disegnaFoto()">📝 Note${f.note ? ' ✓' : ''}</button>
+          <button class="sm ${(f.misure||[]).length ? 'on' : ''}" ${f.url ? '' : 'disabled'} onclick="misuraFoto(${i})" title="Traccia una linea di misura nota per avere un render in scala">📏${(f.misure||[]).length ? ' ✓' : ''}</button>
+          <button class="sm" ${f.attiva ? 'disabled title="In generazione"' : `title="${f.coda ? 'Togli dalla coda' : 'Togli questa foto'}"`} onclick="togliFoto(${i})">✕</button>
+        </div>
+        <div class="stato" title="${escH(f.msg)}">${escH(f.msg)}</div>
+        ${f.aperta ? `<div class="fdet">
+          <label>Note per questa foto</label>
+          <textarea id="fnote${f.id}" style="min-height:40px" oninput="foto[${i}].note=this.value"
+            placeholder="es. le due finestre in alto sono a bocca di lupo, lasciarle così">${(f.note||'').replace(/</g,'&lt;')}</textarea>
+          <label>Nome file (vuoto = automatico)</label>
+          <input type="text" id="fnome${f.id}" value="${escH(f.nome||'')}" oninput="foto[${i}].nome=this.value"
+            placeholder="${progNome} - ${OPZ.ambiente.find(o=>o.id===f.ambiente)?.label.replace('Rileva automaticamente','…')||''}">
+        </div>` : ''}
+        ${infoMis(f)}
+      </div>
+    </div>`).join(''); });
+  aggiornaEst(); aggiornaBtn();
+}
+function tieniFuoco(ridisegna) {  // se si sta scrivendo in un campo, il cursore resta dov'era
+  const a = document.activeElement, id = a && a.id, s = id && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+  RIDISEGNO = true; try { ridisegna(); } finally { RIDISEGNO = false; }
+  const b = id && $(id);
+  if (b && b !== a) { b.focus({preventScroll:true}); if (s && s[0] !== null) b.setSelectionRange(...s); }
+}
+let RIDISEGNO = false;
+function togliFoto(i) {
+  const f = foto[i];
+  if (f.coda) { f.coda = null; f.msg = 'Tolta dalla coda'; } else { foto.splice(i, 1); URL.revokeObjectURL(f.url); }
+  disegnaFoto();
+}
+function aggiornaEst() { $('boxEst').classList.toggle('vis', foto.some(f => OPZ.esterni.includes(f.ambiente))); }
+function aggiornaBtn() {
+  const libere = foto.filter(f => !f.coda).length, coda = foto.length - libere;
+  $('btnGen').disabled = !(prog && libere && OPZ.api_key); $('btnGen').title = NOTA_COSTI;
+  $('btnGen').textContent = !coda ? (libere ? `Genera ${libere * $('varianti').value === 1 ? 'render' : `${libere * $('varianti').value} render`} · ${circa(libere)}` : 'Genera render') : libere ? `Aggiungi ${libere} foto alla coda · ${circa(libere)}` : `⏳ Generazione in corso… (${coda === 1 ? 'ultima foto' : `restano ${coda} foto`})`;
+}
+
+// ---------- generazione delle foto: una coda, una foto alla volta ----------
+const testoCoda = f => `🕐 In coda per «${f.coda.progetto}»`;
+let CODA_ATTIVA = false;
+$('btnGen').onclick = () => {
+  const imp = impostazioni();
+  for (const f of foto) if (!f.coda) { f.coda = {pid:prog.id, progetto:prog.nome, ...imp}; f.msg = testoCoda(f); }
+  disegnaFoto(); return avviaCoda();
+};
+async function avviaCoda() {
+  if (CODA_ATTIVA) return;
+  CODA_ATTIVA = true;
+  try {
+    let f;
+    while ((f = foto.find(f => f.coda))) {
+      const c = f.coda; f.attiva = true;
+      const n = foto.filter(f => f.coda).length;
+      let nuova = null;
+      segnaLavoro('foto', `Render da foto per «${c.progetto}»${n > 1 ? ` (${n} in coda)` : ''}`);
+      f.msg = '⏳ In generazione… (circa 1 min)'; disegnaFoto();
+      try {
+        await f.attesa;  // senza l'analisi il tipo di stanza sarebbe tirato a indovinare
+        f.msg = '⏳ In generazione… (circa 1 min)';
+        const opz = {...c.opz, ambiente:f.ambiente, stato:f.stato, note_foto:f.note||'',
+                     misure:f.misure||[], scala:f.scala||'', dimensioni:f.dimensioni||''};
+        nuova = await api('/api/render/' + c.pid, modulo(c.costo, {foto:f.file, opzioni:JSON.stringify(opz),
+          analisi:f.analisi ? JSON.stringify(f.analisi) : '', nome:f.nome || ''}));
+        foto.splice(foto.indexOf(f), 1); URL.revokeObjectURL(f.url);
+      } catch (e) { f.msg = '❌ ' + e.message; f.coda = null; }
+      f.attiva = false; disegnaFoto();
+      await aggiornaProgetto(c.pid);
+      if (nuova && !foto.some(f => f.coda)) mostraNuova(c.pid, nuova.id);
+    }
+  } finally { CODA_ATTIVA = false; segnaLavoro('foto', null); aggiornaBtn(); }
+}
+
+// ---------- risultati ----------
+const RIG_APERTI = new Set();  // voci con il pannello Rigenera aperto
+const BOZZE = {};  // per voce: ciò che l'utente ha scritto o scelto e non ha ancora usato
+const bozza = id => BOZZE[id] = BOZZE[id] || {};
+const voceDi = id => prog && prog.render.find(v => v.id === id);
+const boxDi = id => document.querySelector(`#risultati > [data-id="${id}"]`);
+// la versione cambia con il contenuto: dopo un'eliminazione i nomi si rinumerano e il browser mostrerebbe la vecchia
+const urlFile = n => `/file/${prog.id}/${encodeURIComponent(n)}?v=${(prog.versioni || {})[n] || 0}`;
+const urlVedi = (n, l) => `/anteprima/${prog.id}/${encodeURIComponent(n)}?l=${l}&v=${(prog.versioni || {})[n] || 0}`;  // copia leggera
+const urlJpg = n => `/jpg/${prog.id}/${encodeURIComponent(n)}`;
+const nomeJpg = n => n.replace(/\.png$/i, '.jpg');
+const misuraImg = n => { const p = (prog.pixel || {})[n]; return p ? `${p[0]}×${p[1]} px` : ''; };
+let APERTA = null;  // la voce aperta per intero; le altre sono schede della griglia
+function apriVoce(id) {
+  const prima = APERTA; APERTA = id;
+  mostraRisultati();
+  const d = boxDi(id || prima); if (d) d.scrollIntoView({block:id ? 'start' : 'nearest', behavior:'smooth'});
+}
+function mostraNuova(pid, id) {  // a lavoro finito il risultato si vede grande, se non si sta guardando altro
+  if (prog && prog.id === pid && !(APERTA && voceDi(APERTA)) && voceDi(id)) { APERTA = id; mostraRisultati(); }
+}
+function vicina(id, passo) {
+  const L = prog.render.slice().reverse(), v = L[L.findIndex(v => v.id === id) + passo];
+  if (v) apriVoce(v.id);
+}
+function scelta(v) {  // indice dell'immagine scelta tra le miniature (la più recente se non c'è)
+  const k = bozza(v.id).img, i = k ? v.render.findIndex(n => prog.versioni[n] === k) : 0;
+  return Math.max(0, i);
+}
+function apriRig(id) {
+  RIG_APERTI.has(id) ? RIG_APERTI.delete(id) : RIG_APERTI.add(id);
+  statoVoce(voceDi(id));
+  if (RIG_APERTI.has(id)) $('rig' + id).scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+document.addEventListener('click', e => {  // chiude i menu ⋯ cliccando altrove
+  document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+function mostraRisultati() {  // ridisegna SOLO le voci cambiate: nelle altre restano note, immagine scelta e cursore
+  const box = $('risultati'), tot = prog ? prog.render.reduce((s, v) => s + speso(v.consumi), 0) : 0;
+  $('spesa').textContent = tot ? `spesi circa ${euro(tot)}` : ''; $('spesa').title = 'Somma dei consumi registrati nei render presenti (non di quelli eliminati né dei primissimi, fatti prima che si registrassero). ' + NOTA_COSTI;
+  box.className = prog && prog.render.length ? 'griglia small' : 'small';
+  if (!prog || !prog.render.length) { box.innerHTML = 'Nessun render ancora.'; return; }
+  if (box.dataset.pid !== prog.id || !box.querySelector('[data-id]')) { box.innerHTML = ''; box.dataset.pid = prog.id; }
+  const ids = new Set(prog.render.map(v => v.id));
+  [...box.children].forEach(d => { if (!ids.has(d.dataset.id)) d.remove(); });
+  prog.render.slice().reverse().forEach((v, k) => {
+    let d = boxDi(v.id);
+    const html = v.id === APERTA ? htmlVoce(v) : htmlScheda(v);
+    if (!d) { d = document.createElement('div'); d.dataset.id = v.id; }
+    d.className = v.id === APERTA ? 'aperta' : 'scheda';
+    if (box.children[k] !== d) box.insertBefore(d, box.children[k] || null);
+    if (d._html !== html) tieniFuoco(() => { d.innerHTML = html; d._html = html; ripristina(v); statoVoce(v); });
+    else statoVoce(v);
+  });
+}
+function htmlScheda(v) {
+  const id = v.id, n = v.render.length, p3d = v.sorgente && v.sorgente.tipo === 'pianta3d';
+  return `<div class="tocca" role="button" tabindex="0" title="Apri" onclick="apriVoce('${id}')" onkeydown="if(event.key==='Enter')apriVoce('${id}')">
+      <img class="sim ${p3d ? 'intera' : ''}" loading="lazy" alt=""><span class="segno"></span></div>
+    <div class="spie"><div><span class="snome" title="${escH(v.nome || '')}">${escH(v.nome || '')}</span>
+      <span class="small">${n > 1 ? n + ' immagini · ' : ''}<span class="smis"></span></span></div>
+      <a class="btn giu" title="Scarica in JPG">⬇</a></div>`;
+}
+function statoScheda(v) {
+  const d = boxDi(v.id), n = v.render[scelta(v)], lav = LAVORI.has(v.id), im = d.querySelector('.sim'), url = urlVedi(n, 900), s = d.querySelector('.segno'), a = d.querySelector('.giu');
+  if (im.getAttribute('src') !== url) im.src = url;
+  s.textContent = lav ? '⏳ in corso' : ERRORI[v.id] ? '❌ non riuscito' : v.render.includes(prog.riferimento) ? '★ riferimento' : '';
+  s.classList.toggle('ko', !lav && !!ERRORI[v.id]);
+  a.href = urlJpg(n); a.download = nomeJpg(n); d.querySelector('.smis').textContent = misuraImg(n);
+}
+function ripristina(v) {  // rimette quello che si stava scrivendo nella voce appena ridisegnata
+  if (v.id !== APERTA) return;
+  const b = bozza(v.id);
+  for (const [campo, pre] of [['nome', 'rn'], ['note', 'rnf'], ['ambiente', 'ra'], ['stato', 'rs']])
+    if (b[campo] != null) $(pre + v.id).value = b[campo];
+}
+function htmlVoce(v) {
+  const id = v.id, p3d = v.sorgente && v.sorgente.tipo === 'pianta3d', u = urlVedi, esc = escH, costo = speso(v.consumi);
+  const extra = (v.opzioni.note_foto || '').trim() || (v.opzioni.misure || []).length;
+    return `
+      <div class="rhead">
+        <input type="text" id="rn${id}" value="${esc(v.nome||'')}" title="Nome dei file: modificalo e premi Invio"
+          onkeydown="if(event.key==='Enter')this.blur()" oninput="bozza('${id}').nome=this.value" onblur="if(!RIDISEGNO)rinomina('${id}')">
+        ${v.nome_manuale ? `<button class="sm" title="Torna al nome automatico" onclick="bozza('${id}').nome='';rinomina('${id}')">Nome auto</button>` : ''}
+        <button class="sm" title="Render precedente" onclick="vicina('${id}',-1)">‹</button><button class="sm" title="Render successivo" onclick="vicina('${id}',1)">›</button>
+        <button class="sm" title="Torna alla griglia" onclick="apriVoce(null)">✕ Chiudi</button>
+      </div>
+      <span class="small">${v.ts} · stile ${v.opzioni.stile} · luce ${v.opzioni.luce}${v.sorgente ? (p3d ? ' · pianta 3D da piantina' : ' · da piantina' + (v.sorgente.vista ? ' (inquadratura scelta)' : '')) : ''}${costo ? ` · <span title="${NOTA_COSTI}">spesi circa ${euro(costo)}</span>` : ''}</span>
+      <div class="ba" id="ba${id}">
+        <img class="after">
+        <div class="top ${v.sorgente ? 'dapiantina' : ''}"><img src="${u(v.originale, 1600)}"></div>
+        <span class="tag" style="left:8px">Dopo</span>
+        <button class="sm vedi" onclick="prima('${id}',this)">👁 ${v.sorgente ? 'Mostra piantina' : 'Mostra prima'}</button>
+      </div>
+      ${v.render.length > 1 ? `<div class="thumbs">${v.render.map((n,i)=>`<img src="${u(n, 400)}" onclick="scegli('${id}',${i})" title="${esc(n)}">`).join('')}</div>` : ''}
+      <div id="az${id}" class="raz"></div>
+      <div id="er${id}" class="err" hidden></div>
+      <div class="rig" id="rig${id}" hidden>
+        <div class="row" style="align-items:end">
+          <div ${p3d ? 'hidden' : ''}><label>Ambiente</label><select id="ra${id}" onchange="bozza('${id}').ambiente=this.value">${OPZ.ambiente.map(o=>`<option value="${o.id}" ${o.id===(v.opzioni.ambiente==='auto'&&v.analisi?v.analisi.ambiente:v.opzioni.ambiente)?'selected':''}>${o.label}</option>`).join('')}</select></div>
+          <div ${v.sorgente ? 'hidden' : ''}><label>Stato</label><select id="rs${id}" onchange="bozza('${id}').stato=this.value">${OPZ.stato.map(o=>`<option value="${o.id}" ${o.id===(v.opzioni.stato==='auto'&&v.analisi?v.analisi.stato:v.opzioni.stato)?'selected':''}>${o.label}</option>`).join('')}</select></div>
+          <div style="flex:0" ${v.sorgente ? 'hidden' : ''}><button class="sm ${(v.opzioni.misure||[]).length ? 'on' : ''}" style="padding:9px 12px" onclick="misuraVoce('${id}')" title="Traccia una linea di misura nota sulla foto originale">📏 ${(v.opzioni.misure||[]).length ? 'Misure ✓' : 'Misura'}</button></div>
+        </div>
+        <label>Note per ${p3d ? 'la pianta 3D' : v.sorgente ? 'questa stanza' : 'questa foto'}</label><textarea id="rnf${id}" oninput="bozza('${id}').note=this.value" style="min-height:38px"
+          placeholder="${p3d ? 'es. pavimento in legno chiaro ovunque, cucina a isola, camera 2 come studio' : v.sorgente ? 'es. letto contro la parete senza finestre, doccia walk-in' : 'es. finestre a bocca di lupo da non modificare'}">${esc(v.opzioni.note_foto||'')}</textarea>
+        ${infoMis(v.opzioni)}
+        <button class="big" style="margin-top:10px" id="rb${id}" onclick="rigenera('${id}')">↻ Rigenera con lo stile e le opzioni attuali</button>
+      </div>
+      ${extra ? `<div class="small" id="ex${id}" style="margin-top:6px">${(v.opzioni.note_foto||'').trim() ? '📝 ' + esc(v.opzioni.note_foto.trim()) : ''}${(v.opzioni.misure||[]).length ? ' 📏 misure' : ''}</div>` : ''}
+      <details><summary>Dettagli tecnici (prompt e consumi)</summary>
+        ${(v.consumi||[]).length ? `<b>Consumi</b><pre>${v.consumi.map(c =>
+        `${c.ts} · ${c.modello} · qualità ${c.qualita} · ${c.n} img${c.riferimento?' + riferimento':''} · token in ${c.input_tokens ?? '?'} / out ${c.output_tokens ?? '?'}${c.output_tokens ? ` · circa ${euro(speso([c]))}` : ''}${c.modifica ? ` · ✏️ «${esc(c.modifica)}»${c.zona ? ' (zona dipinta)' : ''}` : ''}`).join('\n')}</pre>` : ''}
+        <b>Prompt</b><pre>${v.prompt.replace(/</g,'&lt;')}</pre></details>`;
+}
+// Generazione su una voce: blocca solo i suoi pulsanti. Restituisce l'errore, null se è andata bene.
+async function suVoce(id, testo, azione) {
+  if (LAVORI.has(id)) return 'C\'è già una generazione in corso su questo render';
+  const pid = prog.id, v = voceDi(id);
+  let errore = null;
+  delete ERRORI[id]; segnaLavoro(id, `${testo}: ${v.nome}`); statoVoce(v);
+  try { await azione(pid); bozza(id).img = null; }  // torna in vista l'immagine più recente, quella appena fatta
+  catch (e) { errore = ERRORI[id] = e.message; }
+  segnaLavoro(id, null);
+  await aggiornaProgetto(pid);
+  if (voceDi(id)) statoVoce(voceDi(id)); else if (errore) alert(`❌ ${v.nome}: ${errore}`);
+  return errore;
+}
+function rigenera(id) {
+  const imp = impostazioni(), usati = {note:$('rnf'+id).value, ambiente:$('ra'+id).value, stato:$('rs'+id).value};
+  const opz = {...imp.opz, ambiente:usati.ambiente, stato:usati.stato, note_foto:usati.note};
+  return suVoce(id, 'Rigenera', async pid => {
+    await api(`/api/rigenera/${pid}/${id}`, modulo(imp.costo, {opzioni:JSON.stringify(opz)}));
+    const b = bozza(id);  // usati: ora sono salvati nella voce (se intanto non è stato scritto altro)
+    for (const k in usati) if (b[k] === usati[k]) delete b[k];
+  });
+}
+function migliora(id, lato) {
+  const v = voceDi(id), dati = {file:v.render[scelta(v)], lato, qualita:'high', modello:$('modello').value};
+  return suVoce(id, lato > 3000 ? 'Migliora 4K' : 'Migliora 2K', pid => api(`/api/migliora/${pid}/${id}`, dati));
+}
+async function elimina(id) {
+  const v = voceDi(id), pid = prog.id, file = v.render[scelta(v)];
+  if (!confirm(v.render.length === 1 ? `È l'ultima immagine di "${v.nome}": verrà tolta anche la foto originale dal progetto. Si recupera dal Cestino (menu ⋯ in alto). Procedere?`
+                                     : `Eliminare "${file}"? Si recupera dal Cestino (menu ⋯ in alto).`)) return;
+  try { await api(`/api/elimina/${pid}/${id}`, {file}); bozza(id).img = null; } catch (e) { alert('❌ ' + e.message); }
+  await aggiornaProgetto(pid);
+}
+async function rinomina(id) {
+  const v = voceDi(id), b = bozza(id), nome = b.nome, pid = prog && prog.id;
+  delete b.nome;
+  if (!v || nome == null || nome.trim() === v.nome) return;
+  try { await api(`/api/rinomina/${pid}/${id}`, {nome}); }
+  catch (e) { alert('❌ ' + e.message); if ($('rn' + id)) $('rn' + id).value = v.nome; }
+  await aggiornaProgetto(pid);
+}
+function statoVoce(v) {  // immagine scelta, pulsanti, lavoro in corso ed errori di una voce
+  if (v.id !== APERTA) return statoScheda(v);
+  const id = v.id, i = scelta(v), n = v.render[i], url = urlVedi(n, 1600), px = (prog.pixel || {})[n], ba = $('ba' + id), lav = LAVORI.get(id), no = lav ? 'disabled' : '';
+  const rif = prog.riferimento === n, aperto = RIG_APERTI.has(id);
+  const im = ba.querySelector('.after'); if (im.getAttribute('src') !== url) { if (px) im.style.aspectRatio = `${px[0]}/${px[1]}`; im.src = url; }
+  boxDi(id).querySelectorAll('.thumbs img').forEach((x, k) => x.classList.toggle('sel', k === i));
+  $('rig' + id).hidden = !aperto; if ($('ex' + id)) $('ex' + id).hidden = aperto;
+  $('rb' + id).disabled = !!lav; $('rb' + id).textContent = lav ? '⏳ Generazione in corso…' : `↻ Rigenera con lo stile e le opzioni attuali · ${circa(1)}`; $('rb' + id).title = NOTA_COSTI;
+  $('er' + id).hidden = !ERRORI[id];
+  if (ERRORI[id]) $('er' + id).innerHTML = `<span>❌ ${escH(ERRORI[id])}</span><button class="sm" onclick="delete ERRORI['${id}'];statoVoce(voceDi('${id}'))">✕</button>`;
+  $('az' + id).innerHTML = `
+    <a class="btn" href="${urlJpg(n)}" download="${escH(nomeJpg(n))}" title="${escH(nomeJpg(n))}: piena risoluzione, leggero, adatto ad annunci ed email">⬇ Scarica JPG</a>
+    <button class="sm" ${no} title="Rifà questa immagine in alta qualità alla massima risoluzione (fino a 3840 px) senza cambiarla. ${NOTA_COSTI}" onclick="migliora('${id}',3840)">⬆ Migliora 4K · ${euro(costoRitocco(px, 3840))}</button>
+    <button class="sm" ${no} title="Cambia solo un dettaglio di questa immagine (colore, un mobile, un oggetto) lasciando il resto com'è" onclick="apriMod('${id}')">✏️ Modifica</button>
+    <button class="sm ${aperto ? 'on' : ''}" title="Rifà il render con lo stile scelto a sinistra, eventualmente con note diverse" onclick="apriRig('${id}')">↻ Rigenera${aperto ? ' ▴' : '…'}</button>
+    <details class="menu"><summary class="sm" style="display:inline-block;font-size:13px;padding:6px 12px;border:1px solid var(--bd);border-radius:50px;background:#fff">⋯</summary><div>
+      <button ${no} onclick="this.closest('details').open=false;migliora('${id}',2560)">⬆ Migliora a 2K · ${euro(costoRitocco(px, 2560))}</button>
+      <a href="${urlFile(n)}" download="${escH(n)}" onclick="this.closest('details').open=false">⬇ Scarica PNG originale${px ? ` (${(px[2] / 1e6).toFixed(1).replace('.', ',')} MB)` : ''}</a>
+      <button onclick="this.closest('details').open=false;setRif('${id}')">${rif ? '★ È il riferimento di stile' : '☆ Usa come riferimento di stile'}</button>
+      <button ${no} style="color:#b00" onclick="this.closest('details').open=false;elimina('${id}')">🗑 Elimina questa immagine</button>
+    </div></details>
+    ${rif ? '<span class="small" title="Le altre stanze dello stesso stile copiano materiali e colori da questa immagine">★ riferimento</span>' : ''}
+    ${lav ? '<span class="small">⏳ in corso (1-2 min), intanto puoi fare altro</span>' : ''}
+    <span class="small" style="margin-left:auto">${misuraImg(n)}</span>`;
+}
+function scegli(id, i) { const v = voceDi(id); bozza(id).img = prog.versioni[v.render[i]]; statoVoce(v); }
+async function setRif(id) {
+  const v = voceDi(id), pid = prog.id;
+  try { await api(`/api/progetti/${pid}/riferimento`, {nome:v.render[scelta(v)]}); } catch (e) { alert('❌ ' + e.message); }
+  await aggiornaProgetto(pid);
+}
+function prima(id, btn) {
+  const ba = $('ba'+id), top = ba.querySelector('.top'), tag = ba.querySelector('.tag');
+  const on = top.style.display !== 'block';
+  top.style.display = on ? 'block' : 'none';
+  tag.textContent = on ? 'Prima' : 'Dopo';
+  btn.dataset.l = btn.dataset.l || btn.textContent;
+  btn.textContent = on ? '👁 Mostra render' : btn.dataset.l;
+}
+
+// ---------- misura di riferimento ----------
+const COL_MIS = ['#ff2d2d', '#006eff', '#00be50'];
+const fmtM = v => Number(v).toFixed(2).replace('.', ',');
+const escH = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const MIS = {linee:[], img:null, tratto:null, onSave:null};
+
+function infoMis(o) {
+  const m = (o && o.misure) || [];
+  if (!m.length) return '';
+  return `<div class="misinfo">📏 ${m.map((x, i) => `<span style="color:${COL_MIS[i%3]}">●</span> <b>${fmtM(x.metri)} m</b>${x.descrizione ? ' ' + escH(x.descrizione) : ''}`).join(' · ')}`
+       + `${o.dimensioni ? '<br>Stima: ' + escH(o.dimensioni) : ''}</div>`;
+}
+function apriMis(src, misure, onSave) {
+  MIS.linee = (misure || []).map(m => ({...m, metri: fmtM(m.metri)}));
+  MIS.onSave = onSave; MIS.tratto = null;
+  $('misMsg').textContent = ''; $('misOk').disabled = false; $('misOk').textContent = 'Salva misure';
+  const im = new Image();
+  im.onload = () => {
+    MIS.img = im; const cv = $('misCv');
+    const s = Math.min(1, 1100 / im.naturalWidth, innerHeight * 0.6 / im.naturalHeight);
+    cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+    $('mis').hidden = false; disegnaMis(); listaMis();
+  };
+  im.onerror = () => alert('Non riesco a mostrare questa immagine.');
+  im.src = src;
+}
+function chiudiMis() { $('mis').hidden = true; MIS.tratto = null; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mis').hidden) chiudiMis(); });
+
+function disegnaMis() {
+  const cv = $('misCv'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.drawImage(MIS.img, 0, 0, W, H);
+  const linee = MIS.tratto ? [...MIS.linee, MIS.tratto] : MIS.linee;
+  linee.forEach((l, i) => {
+    const col = COL_MIS[i % 3], a = [l.x1 * W, l.y1 * H], b = [l.x2 * W, l.y2 * H];
+    c.lineCap = 'round';
+    c.strokeStyle = '#fff'; c.lineWidth = 7; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+    for (const p of [a, b]) { c.fillStyle = col; c.beginPath(); c.arc(...p, 6, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
+    const v = parseFloat(String(l.metri).replace(',', '.'));
+    const txt = `${i + 1}${v > 0 ? ': ' + fmtM(v) + ' m' : ''}`;
+    c.font = '600 15px "League Spartan", system-ui, sans-serif';
+    const tw = c.measureText(txt).width + 14;
+    const x = Math.min(Math.max(0, (a[0] + b[0]) / 2 - tw / 2), W - tw), y = Math.min(Math.max(0, (a[1] + b[1]) / 2 - 32), H - 24);
+    c.fillStyle = col; c.beginPath(); c.roundRect(x, y, tw, 24, 12); c.fill();
+    c.fillStyle = '#fff'; c.fillText(txt, x + 7, y + 17);
+  });
+}
+function listaMis() {
+  $('misLista').innerHTML = MIS.linee.length ? MIS.linee.map((l, i) => `
+    <div class="mriga">
+      <span class="dot" style="background:${COL_MIS[i % 3]}"></span><b>${i + 1}</b>
+      <input type="text" inputmode="decimal" id="mm${i}" style="flex:0 0 140px" placeholder="metri, es. 3,20"
+        value="${escH(l.metri)}" oninput="MIS.linee[${i}].metri=this.value;disegnaMis()"> m
+      <input type="text" style="flex:1" placeholder="cosa misura (facoltativo), es. larghezza parete di fondo"
+        value="${escH(l.descrizione || '')}" oninput="MIS.linee[${i}].descrizione=this.value">
+      <button class="sm" title="Elimina questa misura" onclick="MIS.linee.splice(${i},1);disegnaMis();listaMis()">🗑</button>
+    </div>`).join('') : '<div class="small">Nessuna misura: trascina sulla foto per tracciarne una.</div>';
+}
+function puntoMis(e) {
+  const r = $('misCv').getBoundingClientRect();
+  return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+}
+$('misCv').onpointerdown = e => {
+  if (MIS.linee.length >= 3) { $('misMsg').textContent = 'Massimo 3 misure: eliminane una per tracciarne un\'altra.'; return; }
+  const [x, y] = puntoMis(e);
+  MIS.tratto = {x1:x, y1:y, x2:x, y2:y, metri:'', descrizione:''};
+  e.target.setPointerCapture(e.pointerId);
+};
+$('misCv').onpointermove = e => {
+  const t = MIS.tratto; if (!t) return;
+  let [x, y] = puntoMis(e);
+  if (e.shiftKey) {  // linea dritta: orizzontale o verticale
+    const cv = $('misCv');
+    if (Math.abs((x - t.x1) * cv.width) > Math.abs((y - t.y1) * cv.height)) y = t.y1; else x = t.x1;
+  }
+  t.x2 = x; t.y2 = y; disegnaMis();
+};
+$('misCv').onpointerup = () => {
+  const t = MIS.tratto, cv = $('misCv'); MIS.tratto = null;
+  if (!t) return;
+  if (Math.hypot((t.x2 - t.x1) * cv.width, (t.y2 - t.y1) * cv.height) >= 12) MIS.linee.push(t);
+  disegnaMis(); listaMis();
+  const inp = $('mm' + (MIS.linee.length - 1)); if (inp && !inp.value) inp.focus();
+};
+$('misOk').onclick = async () => {
+  const linee = [];
+  for (const l of MIS.linee) {
+    const v = parseFloat(String(l.metri).replace(',', '.'));
+    if (!(v > 0)) { $('misMsg').textContent = '⚠️ Scrivi i metri per ogni linea (es. 3,20).'; return; }
+    linee.push({x1:l.x1, y1:l.y1, x2:l.x2, y2:l.y2, metri:v, descrizione:(l.descrizione || '').trim()});
+  }
+  $('misMsg').textContent = '';
+  $('misOk').disabled = true; $('misOk').textContent = linee.length ? '⏳ Stima dimensioni…' : 'Salvataggio…';
+  try { await MIS.onSave(linee); chiudiMis(); }
+  catch (err) { $('misMsg').textContent = '❌ ' + err.message; $('misOk').disabled = false; $('misOk').textContent = 'Salva misure'; }
+};
+function misuraFoto(i) {
+  const f = foto[i];
+  apriMis(f.url, f.misure, async linee => {
+    let s = {misure:[], scala:'', dimensioni:''};
+    if (linee.length) {
+      const fd = new FormData(); fd.append('foto', f.file); fd.append('misure', JSON.stringify(linee));
+      s = await leggi(await fetch('/api/scala', {method:'POST', body:fd}));
+    }
+    Object.assign(f, s); disegnaFoto();
+  });
+}
+function misuraVoce(id) {
+  const v = voceDi(id), pid = prog.id;
+  apriMis(urlVedi(v.originale, 1600), v.opzioni.misure, async linee => {
+    await api(`/api/scala/${pid}/${id}`, {misure:JSON.stringify(linee)});
+    await aggiornaProgetto(pid);
+  });
+}
+// ---------- modifica dettagli ----------
+const MOD = {img:null, id:'', ver:'', n:0, mask:null, giu:false, ultimo:null, cur:null, dipinto:false};
+function apriMod(id) {
+  const v = voceDi(id), file = v.render[scelta(v)];
+  MOD.n++; MOD.id = id; MOD.ver = prog.versioni[file]; MOD.dipinto = false; MOD.cur = null;
+  $('modChiudi').textContent = 'Annulla';
+  $('modMsg').textContent = ''; $('modOk').disabled = false;
+  const im = new Image();
+  im.onload = () => {
+    MOD.img = im; const cv = $('modCv');
+    const s = Math.min(1, 1100 / im.naturalWidth, innerHeight * 0.58 / im.naturalHeight);
+    cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+    MOD.mask = document.createElement('canvas');  // zona dipinta, il server la porta alla misura del render
+    MOD.mask.width = im.naturalWidth; MOD.mask.height = im.naturalHeight;
+    $('mod').hidden = false; disegnaMod(); $('modTesto').focus();
+  };
+  im.src = urlVedi(file, 1600);
+  MOD.costo = `Applica modifica · circa ${euro(costoRitocco((prog.pixel || {})[file]))}`; $('modOk').textContent = MOD.costo; $('modOk').title = NOTA_COSTI;
+}
+function chiudiMod() { $('mod').hidden = true; MOD.giu = false; MOD.n++; }
+function pulisciMod() { MOD.mask.getContext('2d').clearRect(0, 0, MOD.mask.width, MOD.mask.height); MOD.dipinto = false; disegnaMod(); }
+function disegnaMod() {
+  const cv = $('modCv'), c = cv.getContext('2d');
+  c.drawImage(MOD.img, 0, 0, cv.width, cv.height);
+  c.globalAlpha = 0.5; c.drawImage(MOD.mask, 0, 0, cv.width, cv.height); c.globalAlpha = 1;
+  if (MOD.cur) {  // cerchio del pennello
+    c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(...MOD.cur, $('modPen').value / 2, 0, 7); c.stroke();
+    c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.arc(...MOD.cur, $('modPen').value / 2 + 1.5, 0, 7); c.stroke();
+  }
+  $('modZona').textContent = MOD.dipinto ? 'Zona colorata: la modifica resta lì dentro.' : 'Nessuna zona: decide il modello dove intervenire.';
+}
+function puntoMod(e) { const r = $('modCv').getBoundingClientRect(), cv = $('modCv');
+  return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+function pennella(a, b) {
+  const cv = $('modCv'), k = MOD.mask.width / cv.width, c = MOD.mask.getContext('2d');
+  c.globalCompositeOperation = $('modGomma').checked ? 'destination-out' : 'source-over';
+  c.strokeStyle = c.fillStyle = '#FFC935'; c.lineCap = 'round'; c.lineWidth = $('modPen').value * k;
+  c.beginPath(); c.moveTo(a[0] * k, a[1] * k); c.lineTo(b[0] * k, b[1] * k); c.stroke();
+  c.globalCompositeOperation = 'source-over';
+  if (!$('modGomma').checked) MOD.dipinto = true;
+}
+$('modCv').onpointerdown = e => { MOD.giu = true; MOD.ultimo = puntoMod(e); pennella(MOD.ultimo, MOD.ultimo); e.target.setPointerCapture(e.pointerId); disegnaMod(); };
+$('modCv').onpointermove = e => { MOD.cur = puntoMod(e); if (MOD.giu) { pennella(MOD.ultimo, MOD.cur); MOD.ultimo = MOD.cur; } disegnaMod(); };
+$('modCv').onpointerup = () => { MOD.giu = false; };
+$('modCv').onpointerleave = () => { MOD.cur = null; if (!MOD.giu) disegnaMod(); };
+$('modPen').oninput = () => disegnaMod();
+$('modTesto').onkeydown = e => { if (e.key === 'Enter' && e.ctrlKey) applicaMod(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mod').hidden) chiudiMod(); });
+function zonaVuota() {  // la gomma può aver cancellato tutto
+  const d = MOD.mask.getContext('2d').getImageData(0, 0, MOD.mask.width, MOD.mask.height).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return false;
+  return true;
+}
+async function applicaMod() {
+  const testo = $('modTesto').value.trim();
+  if (!testo) { $('modMsg').textContent = '⚠️ Scrivi cosa vuoi cambiare.'; $('modTesto').focus(); return; }
+  const n = MOD.n, v = voceDi(MOD.id), file = v && v.render.find(f => prog.versioni[f] === MOD.ver);
+  if (!file) { $('modMsg').textContent = '⚠️ Questa immagine non c\'è più nel progetto.'; return; }
+  $('modOk').disabled = true; $('modOk').textContent = '⏳ Modifica in corso… (1-2 min)'; $('modMsg').textContent = '';
+  $('modChiudi').textContent = 'Chiudi, continua da sola';
+  const fd = modulo({file, testo, qualita:$('modQual').value, modello:$('modello').value});
+  if (MOD.dipinto && !zonaVuota()) fd.append('maschera', await new Promise(r => MOD.mask.toBlob(r, 'image/png')), 'zona.png');
+  const errore = await suVoce(MOD.id, 'Modifica', pid => api(`/api/modifica/${pid}/${v.id}`, fd));
+  if (MOD.n !== n) return;  // finestra chiusa (o riaperta su un altro render): il risultato è già nella voce
+  if (!errore) { chiudiMod(); $('modTesto').value = ''; return; }
+  delete ERRORI[v.id]; statoVoce(voceDi(v.id));
+  $('modMsg').textContent = '❌ ' + errore; $('modOk').disabled = false; $('modOk').textContent = MOD.costo; $('modChiudi').textContent = 'Annulla';
+}
+// ---------- piantine ----------
+const COL_AMB = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#0fa3b1', '#f032e6', '#9a6324', '#469990', '#808000'];
+const TESTO_DROP_P = $('dropP').innerHTML;
+const PIAN = {};  // stato dell'editor per ogni piantina: immagine, modalità di disegno, selezione, vano aperto
+const pianta = pk => ((prog && prog.piantine) || []).find(p => p.id === pk);
+const amb = (pk, aid) => pianta(pk).ambienti.find(a => a.id === aid);
+// perimetro dell'ambiente: poligono disegnato a punti (o rettangolo delle piantine vecchie); null se manca
+const forma = a => a.poligono || (a.box ? [[a.box[0], a.box[1]], [a.box[2], a.box[1]], [a.box[2], a.box[3]], [a.box[0], a.box[3]]] : null);
+function stato(pk) {
+  if (!PIAN[pk]) PIAN[pk] = {img:null, modo:null, tratto:null, msg:'', busy:'', aperto:null, altri:false, opz:false,
+                             sel:new Set((pianta(pk)?.ambienti || []).filter(a => forma(a)).map(a => a.id))};
+  return PIAN[pk];
+}
+function opzStile() {
+  return {stile:sel.stile, luce:sel.luce, palette:$('palette').value, budget:$('budget').value, arredo:$('arredo').value,
+          facciata:$('facciata').value, verde:$('verde').value, esistente:$('esistente').value, note:$('note').value};
+}
+$('dropP').onclick = $('btnP').onclick = () => $('fileP').click();
+$('cardP').ondragover = e => e.preventDefault();
+$('cardP').ondrop = e => { e.preventDefault(); caricaPiantine([...e.dataTransfer.files]); };
+$('fileP').onchange = e => { caricaPiantine([...e.target.files]); e.target.value = ''; };
+
+async function caricaPiantine(files) {
+  if (!prog) return alert('Crea o scegli prima un progetto');
+  const pid = prog.id;
+  for (const f of files) {
+    $('dropP').textContent = `Caricamento di ${f.name}…`; $('btnP').textContent = '⏳ Caricamento…';
+    try {
+      const r = await api(`/api/piantine/${pid}`, {file:f});
+      if (prog.id !== pid) continue;  // le ritrova riaprendo il progetto
+      (prog.piantine = prog.piantine || []).push(...r.progetto.piantine.filter(p => r.nuove.includes(p.id))); disegnaPiantine();
+      r.nuove.forEach(pk => riconosci(pk, true));
+    } catch (e) { alert('❌ ' + f.name + ': ' + e.message); }
+  }
+  $('dropP').innerHTML = TESTO_DROP_P; $('btnP').textContent = '+ Carica piantina';
+}
+async function riconosci(pk, auto) {
+  const s = stato(pk), p = pianta(pk), pid = prog.id;
+  if (!OPZ.api_key) { s.msg = '⚠️ Riconoscimento automatico non disponibile (manca la chiave): aggiungi i vani a mano con “+ Vano”.'; return disegnaPiantine(); }
+  if (!auto && p.ambienti.length && !confirm('Il riconoscimento rifà l\'elenco dei vani: aree e inquadrature già disegnate restano sui vani con lo stesso nome. Procedere?')) return;
+  s.msg = '🔍 Riconoscimento dei vani in corso…'; disegnaPiantine();
+  try {
+    const np = await api(`/api/piantine/${pid}/${pk}/analizza`);
+    Object.assign(pianta(pk) || p, np);
+    s.sel = new Set(np.ambienti.filter(a => a.principale !== false && forma(a)).map(a => a.id));
+    s.msg = np.ambienti.length ? '' : '⚠️ Nessun vano riconosciuto: aggiungili a mano con “+ Vano”.';
+  } catch (e) { s.msg = '⚠️ Riconoscimento non riuscito (' + escH(e.message) + '): puoi aggiungere i vani a mano con “+ Vano”.'; }
+  disegnaPiantine();
+}
+const SALVA = {};  // salvataggi in fila: uno vecchio non deve arrivare dopo quello nuovo
+function salvaPiantina(pk) {
+  const p = pianta(pk), pid = prog.id;
+  return SALVA[pk] = (SALVA[pk] || Promise.resolve()).then(async () => {
+    const dati = {ambienti:JSON.stringify(p.ambienti), arredata:p.arredata, nome:p.nome, note_3d:p.note_3d || '', altezza:p.altezza ?? '',
+      misure:JSON.stringify((p.misure || []).filter(l => numM(l.metri) > 0)
+        .map(l => ({x1:l.x1, y1:l.y1, x2:l.x2, y2:l.y2, metri:numM(l.metri), descrizione:(l.descrizione || '').trim()})))};
+    try { await api(`/api/piantine/${pid}/${pk}/ambienti`, dati); }
+    catch (e) { alert('❌ Salvataggio non riuscito: ' + e.message); }
+  });
+}
+async function eliminaPiantina(pk) {
+  if (!confirm(`Eliminare "${pianta(pk).nome}"? I render già fatti restano nel progetto. Si recupera dal Cestino (menu ⋯ in alto).`)) return;
+  const pid = prog.id;
+  try { await api(`/api/piantine/${pid}/${pk}/elimina`); } catch (e) { return alert('❌ ' + e.message); }
+  delete PIAN[pk];
+  if (prog.id === pid) { prog.piantine = prog.piantine.filter(p => p.id !== pk); disegnaPiantine(); }
+}
+const numM = v => parseFloat(String(v ?? '').replace(',', '.'));
+function scalaP(p) {  // metri per pixel della piantina (pixel dell'immagine originale), come nel backend
+  const s = stato(p.id); if (!s.img) return null;
+  const W = s.img.naturalWidth, H = s.img.naturalHeight, k = [];
+  for (const l of p.misure || []) {
+    const lp = Math.hypot((l.x2 - l.x1) * W, (l.y2 - l.y1) * H);
+    if (numM(l.metri) > 0 && lp >= 5) k.push(numM(l.metri) / lp);
+  }
+  return k.length ? {mpx: k.reduce((a, b) => a + b) / k.length, W, H, scarto: k.length > 1 ? Math.max(...k) / Math.min(...k) - 1 : 0} : null;
+}
+function dimAmb(p, a) {  // superficie e lati del perimetro disegnato, secondo la scala
+  const sc = scalaP(p), f = forma(a); if (!sc || !f) return null;
+  const pt = f.map(([x, y]) => [x * sc.W * sc.mpx, y * sc.H * sc.mpx]);
+  let area = 0; const lati = [];
+  pt.forEach((q, k) => { const r = pt[(k + 1) % pt.length]; area += q[0] * r[1] - r[0] * q[1]; lati.push(Math.hypot(r[0] - q[0], r[1] - q[1])); });
+  return {mq: Math.abs(area) / 2, lati};
+}
+function rigaMisuraP(p, l, i) {
+  return `<div class="mriga">
+    <span class="dot" style="background:${COL_MIS[i % 3]}"></span>
+    <input type="text" inputmode="decimal" id="pm${p.id}_${i}" style="flex:0 0 86px" placeholder="metri"
+      value="${escH(l.metri ?? '')}" oninput="pianta('${p.id}').misure[${i}].metri=this.value;disegnaCv('${p.id}')"
+      onchange="salvaPiantina('${p.id}');disegnaPiantine()"> m
+    <input type="text" style="flex:1;min-width:0" placeholder="cosa misura (facoltativo)"
+      value="${escH(l.descrizione || '')}" onchange="pianta('${p.id}').misure[${i}].descrizione=this.value;salvaPiantina('${p.id}')">
+    <button class="sm ic" title="Elimina questa misura" onclick="pianta('${p.id}').misure.splice(${i},1);salvaPiantina('${p.id}');disegnaPiantine()">🗑</button>
+  </div>`;
+}
+function infoScalaP(p) {
+  if (!(p.misure || []).length) return '<div class="small">Facoltativa: traccia sulla piantina un tratto di cui conosci la misura reale (📏 sopra la piantina) e i render saranno in scala.</div>';
+  const sc = scalaP(p);
+  if (!sc) return '<div class="small">Scrivi i metri della misura tracciata.</div>';
+  return `<div class="small">Scala: 1 m ≈ ${Math.round(1 / sc.mpx)} pixel. Superficie e lati di ogni vano vanno nel prompt.${sc.scarto > .1 ? ` ⚠️ Le misure non concordano tra loro
+    (differenza ${Math.round(sc.scarto * 100)}%): controlla i valori o le linee.` : ''}</div>`;
+}
+function modo(pk, tipo, aid) {
+  const s = stato(pk);
+  s.modo = s.modo && s.modo.tipo === tipo && s.modo.a === aid ? null : {tipo, a:aid};
+  s.punti = null; s.tratto = null;
+  if (aid) s.aperto = aid;
+  disegnaPiantine();
+  if (s.modo) $('pc' + pk)?.scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+function apriVano(pk, aid) { const s = stato(pk); s.aperto = s.aperto === aid ? null : aid; disegnaPiantine(); }
+function selAmb(pk, aid, on) { const s = stato(pk); on ? s.sel.add(aid) : s.sel.delete(aid); disegnaPiantine(); }
+function togliVista(pk, aid) { amb(pk, aid).vista = null; salvaPiantina(pk); disegnaPiantine(); }
+function eliminaAmb(pk, aid) {
+  const p = pianta(pk), a = amb(pk, aid);
+  if (forma(a) && !confirm(`Togliere «${a.nome}» e l'area disegnata?`)) return;
+  p.ambienti = p.ambienti.filter(a => a.id !== aid);
+  stato(pk).sel.delete(aid); salvaPiantina(pk); disegnaPiantine();
+}
+document.addEventListener('keydown', e => {  // disegno a punti: Invio chiude, Backspace toglie l'ultimo punto
+  if (!['Enter', 'Backspace'].includes(e.key) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  for (const [pk, s] of Object.entries(PIAN)) {
+    if (!s.punti) continue;
+    e.preventDefault();
+    if (e.key === 'Enter') chiudiPoligono(pk); else { s.punti.pop(); disegnaCv(pk); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  let cambiato = false;
+  for (const s of Object.values(PIAN)) if (s.modo) { s.modo = null; s.tratto = null; s.punti = null; cambiato = true; }
+  if (cambiato) disegnaPiantine();
+});
+
+function hintModo(pk) {
+  const s = stato(pk), m = s.modo, nome = m && m.a ? '«' + escH(amb(pk, m.a)?.nome || '') + '»' : '';
+  if (!m) return '';
+  if (m.tipo === 'nuovo' || m.tipo === 'area') return `✏️ Clicca gli angoli ${m.tipo === 'nuovo' ? 'del nuovo vano' : 'di ' + nome} uno dopo l'altro (filo interno dei muri). Chiudi sul primo punto, con doppio clic o <b>Invio</b> · <b>Backspace</b> toglie l'ultimo · <b>Esc</b> annulla`;
+  if (m.tipo === 'misura') return '📏 Trascina lungo un tratto di cui conosci la misura (una parete, una quota scritta), poi scrivi i metri. <b>Maiusc</b> = linea dritta · <b>Esc</b> annulla';
+  return `🎯 ${nome}: trascina da dove sta il fotografo verso dove guarda (si allinea alle pareti o in diagonale) · <b>Esc</b> annulla`;
+}
+function mqTesto(p, a) {
+  const d = dimAmb(p, a);
+  if (d) return `≈ ${fmtM(d.mq).replace(/,?0+$/, '')} m²`;
+  return a.mq ? `${fmtM(a.mq).replace(/,?0+$/, '')} m²` : '';
+}
+function rigaVano(p, a) {
+  const s = stato(p.id), q = `'${p.id}','${a.id}'`, i = p.ambienti.indexOf(a), f = forma(a), aperto = s.aperto === a.id;
+  const evid = aperto || (s.modo && s.modo.a === a.id);
+  const tipi = OPZ.ambiente.map(o => `<option value="${o.id}" ${o.id === a.ambiente ? 'selected' : ''}>${o.id === 'auto' ? 'Come scritto in piantina' : o.label}</option>`).join('');
+  return `<div class="vano ${evid ? 'evid' : ''}">
+    <div class="vtop" onclick="apriVano(${q})" title="Clic per nome, tipo e note">
+      <input type="checkbox" onclick="event.stopPropagation()" ${f ? `title="Genera questo vano" ${s.sel.has(a.id) ? 'checked' : ''}` : 'disabled title="Prima disegna l\'area"'} onchange="selAmb(${q},this.checked)">
+      <span class="dot" style="background:${COL_AMB[i % COL_AMB.length]}"></span>
+      <span class="vnome">${escH(a.nome)}${a.note ? ' <span class="small" title="' + escH(a.note) + '">📝</span>' : ''}</span>
+      ${f ? `<span class="vmq">${mqTesto(p, a)}</span>
+        <button class="sm ic ${a.vista ? 'on' : ''}" title="${a.vista ? 'Inquadratura scelta: clic per cambiarla' : 'Scegli da dove scattare (facoltativo: altrimenti è automatica)'}" onclick="event.stopPropagation();modo('${p.id}','vista','${a.id}')">🎯${a.vista ? ' ✓' : ''}</button>`
+          : `<button class="sm" onclick="event.stopPropagation();modo('${p.id}','area','${a.id}')">✏️ Disegna area</button>`}
+    </div>
+    ${aperto ? `<div class="vdet">
+      <div class="row">
+        <div><label>Nome</label><input type="text" value="${escH(a.nome)}" onchange="amb(${q}).nome=this.value;salvaPiantina('${p.id}');disegnaPiantine()"></div>
+        <div><label>Tipo</label><select onchange="amb(${q}).ambiente=this.value;salvaPiantina('${p.id}')">${tipi}</select></div>
+      </div>
+      <div><label>Note per questo vano</label><input type="text" placeholder="es. cucina ad angolo, letto contro la parete senza finestre"
+        value="${escH(a.note || '')}" onchange="amb(${q}).note=this.value;salvaPiantina('${p.id}');disegnaPiantine()"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${f ? `<button class="sm" onclick="modo('${p.id}','area','${a.id}')">✏️ Ridisegna area</button>` : ''}
+        ${a.vista ? `<button class="sm" title="Torna all'inquadratura scelta in automatico" onclick="togliVista(${q})">🎯 Inquadratura automatica</button>` : ''}
+        <button class="sm" style="color:#b00;margin-left:auto" onclick="eliminaAmb(${q})">🗑 Togli vano</button>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+function disegnaPiantine() {
+  const L = (prog && prog.piantine) || [];
+  $('dropP').hidden = !!L.length; $('btnP').hidden = !L.length;
+  $('listaPiantine').innerHTML = L.map(p => {
+    const s = stato(p.id);
+    const princ = p.ambienti.filter(a => a.principale !== false || forma(a)), altri = p.ambienti.filter(a => !princ.includes(a));
+    const hint = hintModo(p.id), disegnati = p.ambienti.some(forma);
+    return `<div class="pian">
+      <div class="phead">
+        <input type="text" class="pnome" value="${escH(p.nome)}" title="Nome della piantina" onchange="pianta('${p.id}').nome=this.value;salvaPiantina('${p.id}')">
+        <span class="pdesc" title="${escH(p.descrizione_it || '')}">${s.msg || escH(p.descrizione_it || '')}</span>
+        <button class="sm ic" title="Riconosci di nuovo i vani" onclick="riconosci('${p.id}')">🔍</button>
+        <button class="sm ic" style="color:#b00" title="Elimina piantina" onclick="eliminaPiantina('${p.id}')">🗑</button>
+      </div>
+      <div class="pgrid ${s.modo ? 'grande' : ''}">
+        <div>
+          <div class="ptools">
+            ${hint ? `<div class="phint">${hint}</div>` : `
+              <button class="sm" onclick="modo('${p.id}','nuovo')" title="Disegna un vano che non è in elenco">+ Vano</button>
+              <button class="sm" title="Traccia un tratto di cui conosci la misura reale: i render saranno in scala"
+                onclick="(pianta('${p.id}').misure||[]).length >= 3 ? alert('Massimo 3 misure: eliminane una per tracciarne un\\'altra.') : modo('${p.id}','misura')">📏 Misura nota</button>
+              <span class="small" style="margin-left:4px">Clic su un vano della piantina per aprirlo</span>`}
+          </div>
+          <div class="pwrap"><canvas id="pc${p.id}" class="pcv ${s.modo ? 'attivo' : ''}"></canvas></div>
+        </div>
+        <div class="pright">
+          <div class="ptit">Render delle stanze</div>
+          ${disegnati ? '' : `<div class="guida"><b>1.</b> Clicca <b>✏️ Disegna area</b> su un vano e poi gli angoli della stanza sulla piantina.<br>
+            <b>2.</b> Facoltativo: <b>🎯</b> per scegliere da dove scattare.<br><b>3.</b> Spunta i vani e genera.</div>`}
+          <div class="vani">${princ.map(a => rigaVano(p, a)).join('') || '<div class="small" style="padding:10px">Nessun vano: usa “+ Vano” sopra la piantina.</div>'}</div>
+          ${altri.length ? `<details class="altri" ${s.altri ? 'open' : ''} ontoggle="stato('${p.id}').altri=this.open">
+            <summary>Corridoi, ripostigli e altri vani (${altri.length})</summary>
+            <div class="vani">${altri.map(a => rigaVano(p, a)).join('')}</div></details>` : ''}
+          <button class="big" style="margin:0" id="pg${p.id}" onclick="generaPiantina('${p.id}',false)"></button>
+          <div class="p3d">
+            <div class="ptit">🧊 Pianta 3D arredata <span class="small">vista dall'alto</span></div>
+            <textarea placeholder="indicazioni facoltative, es. parquet ovunque, camera 2 come studio"
+              onchange="pianta('${p.id}').note_3d=this.value;salvaPiantina('${p.id}')">${escH(p.note_3d || '')}</textarea>
+            ${p.ambienti.length && !p.ambienti.every(forma) ? '<div class="small">Disegnando l\'area di tutti i vani la pianta 3D si ritaglia sull\'appartamento e riporta i nomi delle stanze.</div>' : ''}
+            <button class="sm" style="justify-self:start" id="p3${p.id}" onclick="generaPiantina('${p.id}',true)">🧊 Genera pianta 3D</button>
+          </div>
+          <details class="popz" ${s.opz ? 'open' : ''} ontoggle="stato('${p.id}').opz=this.open">
+            <summary>⚙ Misure e opzioni della piantina</summary>
+            <div>
+              <label title="Se la piantina ha i mobili disegnati, i render li rispettano"><input type="checkbox" ${p.arredata ? 'checked' : ''}
+                onchange="pianta('${p.id}').arredata=this.checked;salvaPiantina('${p.id}')"> Rispetta i mobili disegnati sulla piantina</label>
+              <label>Altezza soffitto <input type="text" inputmode="decimal" style="width:90px;display:inline-block;padding:5px 10px" placeholder="es. 2,70"
+                value="${p.altezza ? fmtM(p.altezza) : ''}" onchange="pianta('${p.id}').altezza=this.value;salvaPiantina('${p.id}')"> m</label>
+              ${(p.misure || []).map((l, i) => rigaMisuraP(p, l, i)).join('')}
+              ${infoScalaP(p)}
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  L.forEach(p => {
+    pulsantiP(p.id);
+    const cv = $('pc' + p.id), s = stato(p.id);
+    cv.ondblclick = () => { if (s.punti) chiudiPoligono(p.id); };
+    cv.onpointerdown = e => {
+      const [x, y] = puntoCv(cv, e);
+      if (!s.modo) {  // clic su un vano: lo apre nell'elenco
+        const a = [...p.ambienti].reverse().find(a => forma(a) && dentro(forma(a), x, y));
+        if (a) { s.aperto = a.id; if (a.principale === false) s.altri = true; disegnaPiantine(); }
+        return;
+      }
+      if (s.modo.tipo === 'nuovo' || s.modo.tipo === 'area') {  // disegno a punti
+        const pts = s.punti = s.punti || [];
+        const vicino = pts.length >= 3 && Math.hypot((x - pts[0][0]) * cv.width, (y - pts[0][1]) * cv.height) < 12;
+        if (vicino) return chiudiPoligono(p.id);
+        const ult = pts[pts.length - 1];
+        if (!ult || Math.hypot((x - ult[0]) * cv.width, (y - ult[1]) * cv.height) > 3) pts.push([x, y]);
+        return disegnaCv(p.id);
+      }
+      s.tratto = {x1:x, y1:y, x2:x, y2:y}; cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = e => {
+      if (s.punti) { s.cursore = puntoCv(cv, e); return disegnaCv(p.id); }
+      const t = s.tratto; if (!t) return;
+      let [x, y] = puntoCv(cv, e);
+      if (s.modo && s.modo.tipo === 'vista') {  // direzione allineata alle pareti o in diagonale (multipli di 45°)
+        const dx = (x - t.x1) * cv.width, dy = (y - t.y1) * cv.height, L = Math.hypot(dx, dy);
+        const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        x = Math.min(1, Math.max(0, t.x1 + L * Math.cos(ang) / cv.width)); y = Math.min(1, Math.max(0, t.y1 + L * Math.sin(ang) / cv.height));
+      } else if (e.shiftKey && s.modo && s.modo.tipo === 'misura') {  // linea dritta: orizzontale o verticale
+        if (Math.abs((x - t.x1) * cv.width) > Math.abs((y - t.y1) * cv.height)) y = t.y1; else x = t.x1;
+      }
+      t.x2 = x; t.y2 = y; disegnaCv(p.id);
+    };
+    cv.onpointerup = () => fineTratto(p.id);
+    if (s.img && s.img.dataset.f === p.file) return disegnaCv(p.id);
+    const im = new Image(); im.dataset.f = p.file;
+    im.onload = () => { s.img = im; (p.misure || []).length ? disegnaPiantine() : disegnaCv(p.id); };
+    im.src = `/file/${prog.id}/${encodeURIComponent(p.file)}`;
+  });
+}
+function dentro(pts, x, y) {  // punto dentro il poligono (ray casting)
+  let d = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+}
+function puntoCv(cv, e) {
+  const r = cv.getBoundingClientRect();
+  return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+}
+function freccia(c, a, b, col, sp) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, pt = sp * 4;
+  const base = [b[0] - ux * pt, b[1] - uy * pt];
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = sp;
+  c.beginPath(); c.moveTo(...a); c.lineTo(...base); c.stroke();
+  c.beginPath(); c.moveTo(...b); c.lineTo(base[0] - uy * pt * .6, base[1] + ux * pt * .6); c.lineTo(base[0] + uy * pt * .6, base[1] - ux * pt * .6); c.fill();
+  c.beginPath(); c.arc(...a, sp * 2, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+}
+function disegnaCv(pk) {
+  const cv = $('pc' + pk), s = stato(pk), p = pianta(pk);
+  if (!cv || !s.img || !p) return;
+  const k = Math.min(1, 1000 / s.img.naturalWidth, 900 / s.img.naturalHeight);
+  const W = Math.round(s.img.naturalWidth * k), H = Math.round(s.img.naturalHeight * k);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d');
+  c.drawImage(s.img, 0, 0, W, H);
+  c.font = '600 14px "League Spartan", system-ui, sans-serif';
+  p.ambienti.forEach((a, i) => {
+    const col = COL_AMB[i % COL_AMB.length], on = s.sel.has(a.id), f = forma(a);
+    const evid = s.aperto === a.id || (s.modo && s.modo.a === a.id);
+    if (f && !(s.modo && s.modo.a === a.id && s.punti)) {
+      const pts = f.map(([x, y]) => [x * W, y * H]);
+      c.beginPath(); pts.forEach((q, k) => k ? c.lineTo(...q) : c.moveTo(...q)); c.closePath();
+      c.globalAlpha = evid ? .28 : on ? .16 : .06; c.fillStyle = col; c.fill(); c.globalAlpha = 1;
+      c.setLineDash(on || evid ? [] : [6, 4]); c.strokeStyle = col; c.lineWidth = evid ? 4 : on ? 2.5 : 1.5; c.stroke(); c.setLineDash([]);
+      const cx = pts.reduce((t, q) => t + q[0], 0) / pts.length, cy = pts.reduce((t, q) => t + q[1], 0) / pts.length;
+      const tw = c.measureText(a.nome).width + 12;
+      c.fillStyle = col; c.beginPath(); c.roundRect(cx - tw / 2, cy - 10, tw, 20, 10); c.fill();
+      c.fillStyle = '#fff'; c.fillText(a.nome, cx - tw / 2 + 6, cy + 5);
+    }
+    if (a.vista && !(s.tratto && s.modo && s.modo.tipo === 'vista' && s.modo.a === a.id))
+      freccia(c, [a.vista.x1 * W, a.vista.y1 * H], [a.vista.x2 * W, a.vista.y2 * H], '#e60000', 3);
+  });
+  const t = s.tratto, mis = [...(p.misure || []), ...(t && s.modo && s.modo.tipo === 'misura' ? [t] : [])];
+  mis.forEach((l, i) => {
+    const col = COL_MIS[i % 3], a = [l.x1 * W, l.y1 * H], b = [l.x2 * W, l.y2 * H];
+    c.lineCap = 'round';
+    c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+    for (const q of [a, b]) { c.fillStyle = col; c.beginPath(); c.arc(...q, 5, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
+    const v = numM(l.metri), txt = `📏 ${v > 0 ? fmtM(v) + ' m' : '?'}`, tw = c.measureText(txt).width + 12;
+    const x = Math.min(Math.max(0, (a[0] + b[0]) / 2 - tw / 2), W - tw), y = Math.min(Math.max(0, (a[1] + b[1]) / 2 - 28), H - 22);
+    c.fillStyle = col; c.beginPath(); c.roundRect(x, y, tw, 20, 10); c.fill();
+    c.fillStyle = '#fff'; c.fillText(txt, x + 6, y + 15);
+  });
+  if (t && s.modo && s.modo.tipo === 'vista') freccia(c, [t.x1 * W, t.y1 * H], [t.x2 * W, t.y2 * H], '#e60000', 3);
+  if (s.punti && s.punti.length) {  // perimetro in corso di disegno
+    const pts = s.punti.map(([x, y]) => [x * W, y * H]), cur = s.cursore ? [s.cursore[0] * W, s.cursore[1] * H] : null;
+    c.strokeStyle = '#111'; c.lineWidth = 2; c.beginPath(); pts.forEach((q, k) => k ? c.lineTo(...q) : c.moveTo(...q));
+    if (cur) c.lineTo(...cur); c.stroke();
+    if (cur && pts.length >= 2) { c.setLineDash([5, 5]); c.beginPath(); c.moveTo(...cur); c.lineTo(...pts[0]); c.stroke(); c.setLineDash([]); }
+    pts.forEach((q, k) => { c.fillStyle = k ? '#111' : '#FFC935'; c.beginPath(); c.arc(...q, k ? 4 : 7, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); });
+  }
+}
+function fineTratto(pk) {
+  const s = stato(pk), t = s.tratto, p = pianta(pk), cv = $('pc' + pk);
+  s.tratto = null;
+  if (!t || !s.modo) return;
+  const dx = Math.abs(t.x2 - t.x1) * cv.width, dy = Math.abs(t.y2 - t.y1) * cv.height;
+  if (s.modo.tipo === 'misura') {
+    if (Math.hypot(dx, dy) < 12) return disegnaCv(pk);
+    (p.misure = p.misure || []).push({...t, metri:'', descrizione:''});
+    s.modo = null; s.opz = true; disegnaPiantine();
+    const inp = $(`pm${pk}_${p.misure.length - 1}`); if (inp) inp.focus();
+    return;  // si salva quando l'utente scrive i metri
+  }
+  if (s.modo.tipo !== 'vista') return;
+  if (Math.hypot(dx, dy) < 15) return disegnaCv(pk);
+  amb(pk, s.modo.a).vista = {...t};
+  s.modo = null; salvaPiantina(pk); disegnaPiantine();
+}
+function chiudiPoligono(pk) {
+  const s = stato(pk), p = pianta(pk), pts = s.punti || [];
+  if (pts.length < 3) { s.msg = '⚠️ Servono almeno 3 punti per chiudere l\'area.'; return disegnaPiantine(); }
+  const poligono = pts.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]);
+  const xs = poligono.map(q => q[0]), ys = poligono.map(q => q[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  if (s.modo.tipo === 'nuovo') {
+    const id = Math.random().toString(16).slice(2, 8);
+    p.ambienti.push({id, nome:'Vano ' + (p.ambienti.length + 1), ambiente:'auto', poligono, box, vista:null, mq:null, dettagli:'', note:''});
+    s.sel.add(id); s.aperto = id;  // aperto: si dà subito nome e tipo
+  } else {
+    Object.assign(amb(pk, s.modo.a), {poligono, box});
+    s.sel.add(s.modo.a);
+  }
+  s.modo = null; s.punti = null; s.cursore = null; s.msg = '';
+  salvaPiantina(pk); disegnaPiantine();
+}
+function pulsantiP(pk) {  // solo i pulsanti: durante la generazione si può continuare a disegnare e a scrivere
+  const p = pianta(pk), s = stato(pk); if (!p || !$('pg' + pk)) return;
+  const n = p.ambienti.filter(a => s.sel.has(a.id) && forma(a)).length, tot = n * Number($('varianti').value);
+  $('pg' + pk).disabled = !!s.busy || !n; $('p3' + pk).disabled = !!s.busy;
+  $('pg' + pk).textContent = s.busy || (n ? `Genera ${n} render${tot > n ? ` (${tot} immagini)` : ''} · ${circa(n)}` : 'Spunta i vani da generare');
+  $('p3' + pk).textContent = `🧊 Genera pianta 3D · ${circa(1, false)}`; $('pg' + pk).title = $('p3' + pk).title = NOTA_COSTI;
+}
+async function generaPiantina(pk, p3d) {
+  const p = pianta(pk), s = stato(pk), pid = prog.id, imp = impostazioni();
+  if (!OPZ.api_key) return alert('Manca la chiave OpenAI (pulsante 🔑)');
+  if (s.busy) return;
+  const lista = p3d ? [{nome:'Pianta 3D'}] : p.ambienti.filter(a => s.sel.has(a.id) && forma(a));
+  const tot = lista.length * Number(imp.costo.varianti);
+  if (tot > 3 && !confirm(`Verranno generate ${tot} immagini per ${circa(lista.length)}. Procedere?`)) return;
+  let nuova = null;
+  s.busy = '⏳ Preparazione…'; pulsantiP(pk);
+  await salvaPiantina(pk);
+  for (let k = 0; k < lista.length; k++) {
+    const nome = lista[k].nome, passo = lista.length > 1 ? `${k + 1}/${lista.length} · ` : '';
+    s.busy = `⏳ ${passo}${nome}… (circa 1 min)`; pulsantiP(pk); segnaLavoro('p' + pk, `Render da piantina ${passo}${nome}`);
+    const fd = modulo(imp.costo, {opzioni:JSON.stringify(imp.opz)});
+    if (p3d) fd.append('pianta3d', true); else fd.append('ambiente', lista[k].id);
+    let errore = null;
+    try { nuova = (await api(`/api/piantine/${pid}/${pk}/render`, fd)).id; } catch (e) { errore = e.message; }
+    await aggiornaProgetto(pid);
+    if (errore && k === lista.length - 1) alert(`❌ ${nome}: ${errore}`);
+    else if (errore && !confirm(`❌ ${nome}: ${errore}\n\nContinuare con gli altri vani?`)) break;
+  }
+  s.busy = ''; segnaLavoro('p' + pk, null); pulsantiP(pk);
+  if (nuova) mostraNuova(pid, nuova);
+  if (prog && prog.id === pid) $('risultati').scrollIntoView({behavior:'smooth', block:'start'});
+}
+init();
+</script>
+</body>
+</html>
