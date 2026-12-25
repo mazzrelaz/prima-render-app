@@ -2,7 +2,7 @@
 
 Programma per Windows di Immobiliare Prima.
 
-**[Scarica Prima Render](https://github.com/mazzrelaz/prima-render-app/archive/refs/heads/main.zip)** (versione del 25/12/2026 11:17)
+**[Scarica Prima Render](https://github.com/mazzrelaz/prima-render-app/archive/refs/heads/main.zip)** (versione del 25/12/2026 11:27)
 
 1. Estrai tutto lo zip e metti la cartella `PrimaRender` dove preferisci, per esempio in Documenti.
 2. Doppio clic su `PrimaRender.exe`.

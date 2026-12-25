@@ -315,6 +315,18 @@
   </div>
 </div>
 
+<div id="ann" class="modal" hidden>
+  <div class="card mbox" style="width:min(760px,96vw)">
+    <h2>🏷️ Logo e scritta per gli annunci <span class="h2act"><button class="sm" onclick="chiudiAnn()">Fatto</button></span></h2>
+    <img id="annImg" alt="Anteprima" style="width:100%;border-radius:14px;background:#f3f3f3;max-height:56vh;object-fit:contain">
+    <div class="row" style="align-items:end;margin-top:8px">
+      <div style="flex:2"><label>Scritta (vuota = solo il logo)</label><input type="text" id="annTesto" maxlength="80" oninput="cambiaAnn()"></div>
+      <div><label>Logo</label><select id="annLogo" onchange="cambiaAnn()"><option value="sx">A sinistra</option><option value="dx">A destra</option></select></div>
+    </div>
+    <div class="small" style="margin-top:8px">Vale per tutti i render, finché non lo cambi. Le immagini del progetto restano senza logo.</div>
+  </div>
+</div>
+
 <div id="web" class="modal" hidden>
   <div class="card mbox" style="width:min(620px,96vw)">
     <h2>🌐 Usala dal web <span class="h2act"><button class="sm" onclick="$('web').hidden=true">Chiudi</button></span></h2>
@@ -520,7 +532,7 @@ async function recuperaProgetto(btn, pid) {
   if (!$('ces').hidden) await apriCestino();
 }
 $('ces').onclick = e => { if (e.target === $('ces')) $('ces').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('ces').hidden = $('web').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('ces').hidden = $('web').hidden = true; if (!$('ann').hidden) chiudiAnn(); } });
 // ---------- uso dal web (solo dal PC: password, codice di ngrok, acceso o spento) ----------
 let WEB = null, webCambia = false;
 async function apriWeb() {
@@ -748,6 +760,8 @@ const boxDi = id => document.querySelector(`#risultati > [data-id="${id}"]`);
 // la versione cambia con il contenuto: dopo un'eliminazione i nomi si rinumerano e il browser mostrerebbe la vecchia
 const urlFile = n => `/file/${prog.id}/${encodeURIComponent(n)}?v=${(prog.versioni || {})[n] || 0}`;
 const urlVedi = (n, l) => `/anteprima/${prog.id}/${encodeURIComponent(n)}?l=${l}&v=${(prog.versioni || {})[n] || 0}`;  // copia leggera
+const ANN = {testo:'Render · immagine indicativa', logo:'sx', ...JSON.parse(localStorage.getItem('annuncio') || '{}')};  // logo e scritta per gli annunci
+const urlAnn = (n, vedi) => `/annuncio/${prog.id}/${encodeURIComponent(n)}?logo=${ANN.logo}&testo=${encodeURIComponent(ANN.testo)}${vedi ? '&vedi=1' : ''}`;
 const urlJpg = n => `/jpg/${prog.id}/${encodeURIComponent(n)}`;
 const nomeJpg = n => n.replace(/\.png$/i, '.jpg');
 const misuraImg = n => { const p = (prog.pixel || {})[n]; return p ? `${p[0]}×${p[1]} px` : ''; };
@@ -906,12 +920,14 @@ function statoVoce(v) {  // immagine scelta, pulsanti, lavoro in corso ed errori
   if (ERRORI[id]) $('er' + id).innerHTML = `<span>❌ ${escH(ERRORI[id])}</span><button class="sm" onclick="delete ERRORI['${id}'];statoVoce(voceDi('${id}'))">✕</button>`;
   $('az' + id).innerHTML = `
     <a class="btn" href="${urlJpg(n)}" download="${escH(nomeJpg(n))}" title="${escH(nomeJpg(n))}: piena risoluzione, leggero, adatto ad annunci ed email">⬇ Scarica JPG</a>
+    <a class="btn" href="${urlAnn(n)}" download="${escH(nomeJpg(n).replace(/\.jpg$/, ' - annuncio.jpg'))}" title="Copia pronta da pubblicare, con il logo e la scritta «${escH(ANN.testo || 'nessuna scritta')}». Per cambiarli: menu ⋯ qui accanto">🏷️ Per annuncio</a>
     <button class="sm" ${no} title="Rifà questa immagine in alta qualità alla massima risoluzione (fino a 3840 px) senza cambiarla. ${NOTA_COSTI}" onclick="migliora('${id}',3840)">⬆ Migliora 4K · ${euro(costoRitocco(px, 3840))}</button>
     <button class="sm" ${no} title="Cambia solo un dettaglio di questa immagine (colore, un mobile, un oggetto) lasciando il resto com'è" onclick="apriMod('${id}')">✏️ Modifica</button>
     <button class="sm ${aperto ? 'on' : ''}" title="Rifà il render con lo stile scelto a sinistra, eventualmente con note diverse" onclick="apriRig('${id}')">↻ Rigenera${aperto ? ' ▴' : '…'}</button>
     <details class="menu"><summary class="sm" style="display:inline-block;font-size:13px;padding:6px 12px;border:1px solid var(--bd);border-radius:50px;background:#fff">⋯</summary><div>
       <button ${no} onclick="this.closest('details').open=false;migliora('${id}',2560)">⬆ Migliora a 2K · ${euro(costoRitocco(px, 2560))}</button>
       <a href="${urlFile(n)}" download="${escH(n)}" onclick="this.closest('details').open=false">⬇ Scarica PNG originale${px ? ` (${(px[2] / 1e6).toFixed(1).replace('.', ',')} MB)` : ''}</a>
+      <button onclick="this.closest('details').open=false;apriAnn('${id}')">🏷️ Logo e scritta per gli annunci…</button>
       <button onclick="this.closest('details').open=false;setRif('${id}')">${rif ? '★ È il riferimento di stile' : '☆ Usa come riferimento di stile'}</button>
       <button ${no} style="color:#b00" onclick="this.closest('details').open=false;elimina('${id}')">🗑 Elimina questa immagine</button>
     </div></details>
@@ -919,6 +935,18 @@ function statoVoce(v) {  // immagine scelta, pulsanti, lavoro in corso ed errori
     ${lav ? '<span class="small">⏳ in corso (1-2 min), intanto puoi fare altro</span>' : ''}
     <span class="small" style="margin-left:auto">${misuraImg(n)}</span>`;
 }
+let annVoce = null, annT;
+function apriAnn(id) {
+  annVoce = id; $('annTesto').value = ANN.testo; $('annLogo').value = ANN.logo;
+  $('ann').hidden = false; vediAnn();
+}
+function vediAnn() { const v = voceDi(annVoce); if (v) $('annImg').src = urlAnn(v.render[scelta(v)], true); }
+function cambiaAnn() {
+  ANN.testo = $('annTesto').value.trim(); ANN.logo = $('annLogo').value;
+  localStorage.setItem('annuncio', JSON.stringify(ANN));
+  clearTimeout(annT); annT = setTimeout(vediAnn, 350);
+}
+function chiudiAnn() { $('ann').hidden = true; const v = voceDi(annVoce); if (v) statoVoce(v); }
 function scegli(id, i) { const v = voceDi(id); bozza(id).img = prog.versioni[v.render[i]]; statoVoce(v); }
 async function setRif(id) {
   const v = voceDi(id), pid = prog.id;
