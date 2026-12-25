@@ -8,8 +8,6 @@ PRIMA RENDER
    Il costo stimato e' scritto sui pulsanti: circa 0,04 EUR a render e 0,11 EUR il "Migliora 4K" (IVA esclusa).
 5. Per avere l'icona sul desktop: menu con i tre puntini in alto > "Icona sul desktop".
    Se poi sposti la cartella, premilo di nuovo.
-6. Per usarla anche dal telefono o da un altro computer: pulsante con il mondo in alto e segui i tre passi.
-   Funziona finche' il PC e' acceso e Prima Render e' aperto.
 
 Gli aggiornamenti arrivano da soli: si scaricano mentre usi il programma e si installano quando lo chiudi.
 La versione in uso e' scritta nel menu con i tre puntini.
