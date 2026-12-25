@@ -48,9 +48,10 @@
           cursor:pointer; background:#fffbea; }
   .drop:hover { background:#fff4cc; }
   .foto { display:grid; grid-template-columns:104px 1fr; gap:14px; padding:12px 0; border-bottom:1px solid var(--bd); align-items:start; }
+  .foto > div { min-width:0; }
   .foto img { width:104px; height:76px; object-fit:cover; border-radius:12px; }
-  .foto .frow { display:flex; gap:8px; align-items:center; }
-  .foto .frow select { flex:1; min-width:0; padding:7px 14px; font-size:14px; }
+  .foto .frow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .foto .frow select { flex:1 1 130px; min-width:0; padding:7px 14px; font-size:14px; }
   .foto .stato { font-size:13px; color:var(--mut); margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .foto .fdet { display:grid; gap:6px; margin-top:8px; }
   .foto .fdet label { margin:0; font-size:12px; }
@@ -106,6 +107,7 @@
   .modal[hidden] { display:none; }
   .mbox { width:min(1200px,96vw); max-height:96vh; overflow:auto; }
   .mwrap { margin:10px 0; text-align:center; background:#222; border-radius:14px; padding:8px; }
+  #mobCv { max-width:100%; cursor:crosshair; touch-action:none; display:inline-block; border-radius:8px; }
   #misCv { max-width:100%; cursor:crosshair; touch-action:none; display:inline-block; border-radius:8px; }
   .mriga { display:flex; gap:8px; align-items:center; margin:6px 0; }
   .mriga .dot { width:16px; height:16px; border-radius:50%; flex:0 0 16px; }
@@ -184,6 +186,10 @@
     .griglia { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
     .aperta { padding:10px; scroll-margin-top:10px; } .rhead { flex-wrap:wrap; } .rhead input { flex:1 1 100%; }
     .phead { flex-wrap:wrap; } .phead .pnome { flex:1 1 100%; } .phead .pdesc { white-space:normal; }
+    .foto { grid-template-columns:84px minmax(0,1fr); gap:10px; } .foto img { width:84px; height:64px; }
+    .foto .frow { gap:6px; } .foto .frow select { flex:1 1 100%; } .foto .frow button.sm { padding:6px 9px; }
+    .rig .row { flex-wrap:wrap; } .rig .row > div { flex:1 1 40% !important; } .rig .row > div > button { width:100%; }
+    #mobLista .mriga select { flex:1 !important; } #mobLista .mriga input { flex:1 1 100% !important; order:9; }
     .modal .row { flex-wrap:wrap; } .modal .row > .big { flex:1 1 100% !important; } .drop { padding:20px 14px; }
     details.menu > div { max-width:86vw; } .mriga { flex-wrap:wrap; }
   }
@@ -276,6 +282,22 @@
       <button class="sm" style="flex:0" onclick="chiudiMis()">Annulla</button>
       <span></span>
       <button class="big" style="margin:0;flex:0 0 280px" id="misOk">Salva misure</button>
+    </div>
+  </div>
+</div>
+
+<div id="mob" class="modal" hidden>
+  <div class="card mbox">
+    <h2>🛋️ Dove vanno i mobili</h2>
+    <div class="small">Trascina il dito o il mouse sulla foto per segnare una zona (la parete, o il pavimento dove va il mobile) e scegli
+      cosa metterci. Fino a 6 zone. Al resto della stanza pensa lo stile del progetto.</div>
+    <div class="mwrap"><canvas id="mobCv"></canvas></div>
+    <div id="mobLista"></div>
+    <div id="mobMsg" class="small"></div>
+    <div class="row" style="align-items:center;margin-top:10px">
+      <button class="sm" style="flex:0" onclick="chiudiMob()">Annulla</button>
+      <span></span>
+      <button class="big" style="margin:0;flex:0 0 280px" id="mobOk">Salva</button>
     </div>
   </div>
 </div>
@@ -383,8 +405,9 @@ async function caricaModelli() {
 const NOTA_COSTI = 'Stima in base ai prezzi OpenAI e ai consumi reali, IVA esclusa. La lettura automatica di foto e piantine è a parte.';
 const euro = x => (x > 0 && x < 0.01 ? '0,01' : x.toFixed(2).replace('.', ',')) + ' €';
 const costoRender = (n, qualita, rif) => n * ((OPZ.costi.foto_in + (rif ? OPZ.costi.rif_in : 0)) * OPZ.costi.tok_in + OPZ.costi.render_out[qualita] * OPZ.costi.tok_out);
-function circa(foto, conRif = true) {  // con le impostazioni del pannello: foto o stanze × varianti
-  return 'circa ' + euro(costoRender(foto * $('varianti').value, $('qualita').value, conRif && $('usaRif').checked && prog && prog.riferimento));
+function circa(foto, conRif = true, conMobili = 0) {  // con le impostazioni del pannello: foto o stanze × varianti
+  return 'circa ' + euro(costoRender(foto * $('varianti').value, $('qualita').value, conRif && $('usaRif').checked && prog && prog.riferimento)
+    + conMobili * $('varianti').value * OPZ.costi.mobili_in * OPZ.costi.tok_in);
 }
 function costoRitocco(px, lato) {  // Migliora (lato = quello da raggiungere) e Modifica (stessa misura)
   const K = OPZ.costi, [w, h] = px || [1536, 1024];
@@ -681,6 +704,7 @@ function disegnaFoto() {
           <select title="Stato attuale" onchange="foto[${i}].stato=this.value">${OPZ.stato.map(o=>`<option value="${o.id}" ${o.id===f.stato?'selected':''}>${o.label}</option>`).join('')}</select>
           <button class="sm ${f.aperta || f.note || f.nome ? 'on' : ''}" title="Note e nome del file" onclick="foto[${i}].aperta=!foto[${i}].aperta;disegnaFoto()">📝 Note${f.note ? ' ✓' : ''}</button>
           <button class="sm ${(f.misure||[]).length ? 'on' : ''}" ${f.url ? '' : 'disabled'} onclick="misuraFoto(${i})" title="Traccia una linea di misura nota per avere un render in scala">📏${(f.misure||[]).length ? ' ✓' : ''}</button>
+          <button class="sm ${(f.mobili||[]).length ? 'on' : ''}" ${f.url ? '' : 'disabled'} onclick="mobiliFoto(${i})" title="Scegli tu dove vanno i mobili, parete per parete">🛋️${(f.mobili||[]).length ? ' ✓' : ''}</button>
           <button class="sm" ${f.attiva ? 'disabled title="In generazione"' : `title="${f.coda ? 'Togli dalla coda' : 'Togli questa foto'}"`} onclick="togliFoto(${i})">✕</button>
         </div>
         <div class="stato" title="${escH(f.msg)}">${escH(f.msg)}</div>
@@ -692,7 +716,7 @@ function disegnaFoto() {
           <input type="text" id="fnome${f.id}" value="${escH(f.nome||'')}" oninput="foto[${i}].nome=this.value"
             placeholder="${progNome} - ${OPZ.ambiente.find(o=>o.id===f.ambiente)?.label.replace('Rileva automaticamente','…')||''}">
         </div>` : ''}
-        ${infoMis(f)}
+        ${infoMis(f)}${(f.mobili||[]).length ? `<div class="small">🛋️ ${escH(nomiMob(f.mobili))}</div>` : ''}
       </div>
     </div>`).join(''); });
   aggiornaEst(); aggiornaBtn();
@@ -713,7 +737,7 @@ function aggiornaEst() { $('boxEst').classList.toggle('vis', foto.some(f => OPZ.
 function aggiornaBtn() {
   const libere = foto.filter(f => !f.coda).length, coda = foto.length - libere;
   $('btnGen').disabled = !(prog && libere && OPZ.api_key); $('btnGen').title = NOTA_COSTI;
-  $('btnGen').textContent = !coda ? (libere ? `Genera ${libere * $('varianti').value === 1 ? 'render' : `${libere * $('varianti').value} render`} · ${circa(libere)}` : 'Genera render') : libere ? `Aggiungi ${libere} foto alla coda · ${circa(libere)}` : `⏳ Generazione in corso… (${coda === 1 ? 'ultima foto' : `restano ${coda} foto`})`;
+  $('btnGen').textContent = !coda ? (libere ? `Genera ${libere * $('varianti').value === 1 ? 'render' : `${libere * $('varianti').value} render`} · ${circa(libere, true, foto.filter(f => !f.coda && (f.mobili || []).length).length)}` : 'Genera render') : libere ? `Aggiungi ${libere} foto alla coda · ${circa(libere)}` : `⏳ Generazione in corso… (${coda === 1 ? 'ultima foto' : `restano ${coda} foto`})`;
 }
 
 // ---------- generazione delle foto: una coda, una foto alla volta ----------
@@ -739,7 +763,7 @@ async function avviaCoda() {
         await f.attesa;  // senza l'analisi il tipo di stanza sarebbe tirato a indovinare
         f.msg = '⏳ In generazione… (circa 1 min)';
         const opz = {...c.opz, ambiente:f.ambiente, stato:f.stato, note_foto:f.note||'',
-                     misure:f.misure||[], scala:f.scala||'', dimensioni:f.dimensioni||''};
+                     misure:f.misure||[], scala:f.scala||'', dimensioni:f.dimensioni||'', mobili:f.mobili||[]};
         nuova = await api('/api/render/' + c.pid, modulo(c.costo, {foto:f.file, opzioni:JSON.stringify(opz),
           analisi:f.analisi ? JSON.stringify(f.analisi) : '', nome:f.nome || ''}));
         foto.splice(foto.indexOf(f), 1); URL.revokeObjectURL(f.url);
@@ -831,7 +855,7 @@ function ripristina(v) {  // rimette quello che si stava scrivendo nella voce ap
 }
 function htmlVoce(v) {
   const id = v.id, p3d = v.sorgente && v.sorgente.tipo === 'pianta3d', u = urlVedi, esc = escH, costo = speso(v.consumi);
-  const extra = (v.opzioni.note_foto || '').trim() || (v.opzioni.misure || []).length;
+  const mobili = v.opzioni.mobili || [], extra = (v.opzioni.note_foto || '').trim() || (v.opzioni.misure || []).length || mobili.length;
     return `
       <div class="rhead">
         <input type="text" id="rn${id}" value="${esc(v.nome||'')}" title="Nome dei file: modificalo e premi Invio"
@@ -855,13 +879,14 @@ function htmlVoce(v) {
           <div ${p3d ? 'hidden' : ''}><label>Ambiente</label><select id="ra${id}" onchange="bozza('${id}').ambiente=this.value">${OPZ.ambiente.map(o=>`<option value="${o.id}" ${o.id===(v.opzioni.ambiente==='auto'&&v.analisi?v.analisi.ambiente:v.opzioni.ambiente)?'selected':''}>${o.label}</option>`).join('')}</select></div>
           <div ${v.sorgente ? 'hidden' : ''}><label>Stato</label><select id="rs${id}" onchange="bozza('${id}').stato=this.value">${OPZ.stato.map(o=>`<option value="${o.id}" ${o.id===(v.opzioni.stato==='auto'&&v.analisi?v.analisi.stato:v.opzioni.stato)?'selected':''}>${o.label}</option>`).join('')}</select></div>
           <div style="flex:0" ${v.sorgente ? 'hidden' : ''}><button class="sm ${(v.opzioni.misure||[]).length ? 'on' : ''}" style="padding:9px 12px" onclick="misuraVoce('${id}')" title="Traccia una linea di misura nota sulla foto originale">📏 ${(v.opzioni.misure||[]).length ? 'Misure ✓' : 'Misura'}</button></div>
+          <div style="flex:0" ${v.sorgente ? 'hidden' : ''}><button class="sm ${mobili.length ? 'on' : ''}" style="padding:9px 12px" onclick="mobiliVoce('${id}')" title="Scegli tu dove vanno i mobili, parete per parete">🛋️ Mobili${mobili.length ? ' ✓' : ''}</button></div>
         </div>
         <label>Note per ${p3d ? 'la pianta 3D' : v.sorgente ? 'questa stanza' : 'questa foto'}</label><textarea id="rnf${id}" oninput="bozza('${id}').note=this.value" style="min-height:38px"
           placeholder="${p3d ? 'es. pavimento in legno chiaro ovunque, cucina a isola, camera 2 come studio' : v.sorgente ? 'es. letto contro la parete senza finestre, doccia walk-in' : 'es. finestre a bocca di lupo da non modificare'}">${esc(v.opzioni.note_foto||'')}</textarea>
-        ${infoMis(v.opzioni)}
+        ${infoMis(v.opzioni)}${mobili.length ? `<div class="small">🛋️ ${esc(nomiMob(mobili))}</div>` : ''}
         <button class="big" style="margin-top:10px" id="rb${id}" onclick="rigenera('${id}')">↻ Rigenera con lo stile e le opzioni attuali</button>
       </div>
-      ${extra ? `<div class="small" id="ex${id}" style="margin-top:6px">${(v.opzioni.note_foto||'').trim() ? '📝 ' + esc(v.opzioni.note_foto.trim()) : ''}${(v.opzioni.misure||[]).length ? ' 📏 misure' : ''}</div>` : ''}
+      ${extra ? `<div class="small" id="ex${id}" style="margin-top:6px">${(v.opzioni.note_foto||'').trim() ? '📝 ' + esc(v.opzioni.note_foto.trim()) : ''}${(v.opzioni.misure||[]).length ? ' 📏 misure' : ''}${mobili.length ? ' 🛋️ ' + esc(nomiMob(mobili)) : ''}</div>` : ''}
       <details><summary>Dettagli tecnici (prompt e consumi)</summary>
         ${(v.consumi||[]).length ? `<b>Consumi</b><pre>${v.consumi.map(c =>
         `${c.ts} · ${c.modello} · qualità ${c.qualita} · ${c.n} img${c.riferimento?' + riferimento':''} · token in ${c.input_tokens ?? '?'} / out ${c.output_tokens ?? '?'}${c.output_tokens ? ` · circa ${euro(speso([c]))}` : ''}${c.modifica ? ` · ✏️ «${esc(c.modifica)}»${c.zona ? ' (zona dipinta)' : ''}` : ''}`).join('\n')}</pre>` : ''}
@@ -915,7 +940,7 @@ function statoVoce(v) {  // immagine scelta, pulsanti, lavoro in corso ed errori
   const im = ba.querySelector('.after'); if (im.getAttribute('src') !== url) { if (px) im.style.aspectRatio = `${px[0]}/${px[1]}`; im.src = url; }
   boxDi(id).querySelectorAll('.thumbs img').forEach((x, k) => x.classList.toggle('sel', k === i));
   $('rig' + id).hidden = !aperto; if ($('ex' + id)) $('ex' + id).hidden = aperto;
-  $('rb' + id).disabled = !!lav; $('rb' + id).textContent = lav ? '⏳ Generazione in corso…' : `↻ Rigenera con lo stile e le opzioni attuali · ${circa(1)}`; $('rb' + id).title = NOTA_COSTI;
+  $('rb' + id).disabled = !!lav; $('rb' + id).textContent = lav ? '⏳ Generazione in corso…' : `↻ Rigenera con lo stile e le opzioni attuali · ${circa(1, true, (v.opzioni.mobili || []).length ? 1 : 0)}`; $('rb' + id).title = NOTA_COSTI;
   $('er' + id).hidden = !ERRORI[id];
   if (ERRORI[id]) $('er' + id).innerHTML = `<span>❌ ${escH(ERRORI[id])}</span><button class="sm" onclick="delete ERRORI['${id}'];statoVoce(voceDi('${id}'))">✕</button>`;
   $('az' + id).innerHTML = `
@@ -1074,6 +1099,89 @@ function misuraVoce(id) {
   const v = voceDi(id), pid = prog.id;
   apriMis(urlVedi(v.originale, 1600), v.opzioni.misure, async linee => {
     await api(`/api/scala/${pid}/${id}`, {misure:JSON.stringify(linee)});
+    await aggiornaProgetto(pid);
+  });
+}
+// ---------- mobilio per parete ----------
+const MOB = {zone:[], img:null, tratto:null, onSave:null, per:'i'};
+const nomiMob = z => (z || []).map(m => m.tipo === 'altro' ? m.nota : OPZ.mobili.find(x => x.id === m.tipo).label.toLowerCase()).join(', ');
+function apriMob(src, zone, ambiente, onSave) {
+  Object.assign(MOB, {zone:(zone || []).map(m => ({...m})), onSave, tratto:null,
+    per:OPZ.esterni.includes(ambiente) ? 'e' : ['bagno', 'lavanderia'].includes(ambiente) ? 'b' : 'i'});
+  $('mobMsg').textContent = ''; $('mobOk').disabled = false;
+  const im = new Image();
+  im.onload = () => {
+    MOB.img = im; const cv = $('mobCv');
+    const s = Math.min(1, 1100 / im.naturalWidth, innerHeight * 0.46 / im.naturalHeight);
+    cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+    $('mob').hidden = false; disegnaMob(); listaMob();
+  };
+  im.onerror = () => alert('Non riesco a mostrare questa immagine.');
+  im.src = src;
+}
+function chiudiMob() { $('mob').hidden = true; MOB.tratto = null; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mob').hidden) chiudiMob(); });
+function disegnaMob() {
+  const cv = $('mobCv'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.drawImage(MOB.img, 0, 0, W, H);
+  (MOB.tratto ? [...MOB.zone, MOB.tratto] : MOB.zone).forEach((z, i) => {
+    const col = OPZ.colori_mobili[i], x = Math.min(z.x1, z.x2) * W, y = Math.min(z.y1, z.y2) * H, w = Math.abs(z.x2 - z.x1) * W, h = Math.abs(z.y2 - z.y1) * H;
+    c.fillStyle = col + '40'; c.fillRect(x, y, w, h); c.strokeStyle = col; c.lineWidth = 3; c.strokeRect(x, y, w, h);
+    const t = `${i + 1}${z.tipo ? ' ' + nomiMob([z]) : ''}`;
+    c.font = '600 15px "League Spartan", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const l = Math.min(c.measureText(t).width + 18, Math.max(w, 30)), cx = x + w / 2, cy = y + h / 2;
+    c.fillStyle = col; c.beginPath(); c.roundRect(cx - l / 2, cy - 13, l, 26, 13); c.fill();
+    c.fillStyle = '#fff'; c.fillText(t, cx, cy + 1, l - 12);
+  });
+}
+function listaMob() {
+  const voci = OPZ.mobili.filter(m => m.per.includes(MOB.per));
+  $('mobLista').innerHTML = MOB.zone.length ? MOB.zone.map((z, i) => {
+    const scelte = voci.some(m => m.id === z.tipo) || !z.tipo ? voci : [...voci, OPZ.mobili.find(m => m.id === z.tipo)];
+    return `<div class="mriga">
+      <span class="dot" style="background:${OPZ.colori_mobili[i]}"></span><b>${i + 1}</b>
+      <select id="mb${i}" style="flex:0 0 190px" onchange="MOB.zone[${i}].tipo=this.value;$('mobMsg').textContent='';disegnaMob();listaMob()">
+        <option value="">Cosa ci va?</option>${scelte.map(m => `<option value="${m.id}" ${m.id === z.tipo ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
+      <input type="text" id="mbn${i}" style="flex:1;min-width:0" maxlength="160" ${z.tipo === 'libero' ? 'hidden' : ''} value="${escH(z.nota || '')}"
+        placeholder="${z.tipo === 'altro' ? 'es. pianoforte nero' : 'dettagli (facoltativo), es. angolare grigio'}" oninput="MOB.zone[${i}].nota=this.value;$('mobMsg').textContent='';disegnaMob()">
+      <button class="sm" title="Togli questa zona" onclick="MOB.zone.splice(${i},1);disegnaMob();listaMob()">🗑</button>
+    </div>`; }).join('') : '<div class="small">Nessuna zona: trascina sulla foto per segnarne una.</div>';
+}
+function puntoMob(e) {
+  const r = $('mobCv').getBoundingClientRect();
+  return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+}
+$('mobCv').onpointerdown = e => {
+  if (MOB.zone.length >= 6) { $('mobMsg').textContent = 'Massimo 6 zone: togline una per aggiungerne un\'altra.'; return; }
+  const [x, y] = puntoMob(e); $('mobMsg').textContent = '';
+  MOB.tratto = {x1:x, y1:y, x2:x, y2:y, tipo:'', nota:''};
+  e.target.setPointerCapture(e.pointerId);
+};
+$('mobCv').onpointermove = e => { const t = MOB.tratto; if (t) { [t.x2, t.y2] = puntoMob(e); disegnaMob(); } };
+$('mobCv').onpointercancel = () => { MOB.tratto = null; disegnaMob(); };
+$('mobCv').onpointerup = () => {
+  const t = MOB.tratto; MOB.tratto = null;
+  if (!t) return;
+  const ok = Math.abs(t.x2 - t.x1) >= .03 && Math.abs(t.y2 - t.y1) >= .03;
+  if (ok) MOB.zone.push(t); else $('mobMsg').textContent = 'Zona troppo piccola: tieni premuto e trascina per disegnarla.';
+  disegnaMob(); listaMob();
+  if (ok) $('mb' + (MOB.zone.length - 1)).focus();
+};
+$('mobOk').onclick = async () => {
+  const manca = MOB.zone.findIndex(z => !z.tipo || (z.tipo === 'altro' && !(z.nota || '').trim()));
+  if (manca >= 0) { $('mobMsg').textContent = `⚠️ Zona ${manca + 1}: ${MOB.zone[manca].tipo ? 'scrivi' : 'scegli'} cosa ci va, oppure toglila.`; return; }
+  $('mobOk').disabled = true;
+  try { await MOB.onSave(MOB.zone); chiudiMob(); } catch (err) { $('mobMsg').textContent = '❌ ' + err.message; }
+  $('mobOk').disabled = false;
+};
+function mobiliFoto(i) {
+  const f = foto[i], amb = f.ambiente === 'auto' && f.analisi ? f.analisi.ambiente : f.ambiente;
+  apriMob(f.url, f.mobili, amb, async zone => { f.mobili = zone; disegnaFoto(); });
+}
+function mobiliVoce(id) {
+  const v = voceDi(id), pid = prog.id;
+  apriMob(urlVedi(v.originale, 1600), v.opzioni.mobili, $('ra' + id).value, async zone => {
+    await api(`/api/mobili/${pid}/${id}`, {mobili:JSON.stringify(zone)});
     await aggiornaProgetto(pid);
   });
 }
